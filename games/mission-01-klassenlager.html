@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Mission 1: Das Klassenlager-Geheimnis — Deutsch Quest</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Top navigation -->
+    <nav class="game-nav">
+      <a class="btn btn-secondary btn-sm" href="../index.html">← Indice</a>
+      <div class="progress-wrap" aria-label="Progresso missione">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="combo-badge" id="combo-badge"></span>
+      <button class="sound-btn" id="sound-btn" type="button" title="Attiva/disattiva suoni" aria-label="Audio">🔊</button>
+    </nav>
+
+    <!-- Dynamic screen root -->
+    <main id="app"></main>
+  </div>
+
+  <script src="../assets/storage.js"></script>
+  <script>
+    const MISSION_ID = 'mission-01';
+
+    const ROUNDS = [
+      {
+        id: 1,
+        cssClass: 'r1',
+        emoji: '⚔️',
+        badge: 'Round 1 / 3 • Präteritum',
+        title: 'I Verbi Ribelli al Präteritum',
+        intro: 'Nelle storie in tedesco si usa sempre il Präteritum. Attenzione alle trappole: i verbi forti non vogliono la desinenza "-te"!',
+        questions: [
+          {
+            id: 'r1q1',
+            type: 'blank',
+            prompt: 'Scegli il Präteritum corretto di «geniessen»:',
+            before: 'An einem herrlichen Sommertag ',
+            after: ' ich wie immer meinen Spaziergang.',
+            answer: 'genoss',
+            options: ['genoss', 'geniesste', 'geniesst', 'geniess'],
+            rule: '«geniessen» è un verbo forte: geniessen – genoss – genossen (mai "geniesste").'
+          },
+          {
+            id: 'r1q2',
+            type: 'blank',
+            prompt: 'Scegli il Präteritum corretto di «schliessen»:',
+            before: 'Ricky zog mich hinein und ',
+            after: ' blitzschnell den Schrank.',
+            answer: 'schloss',
+            options: ['schloss', 'schliesste', 'schliess', 'schlosste'],
+            rule: '«schliessen» cambia vocale al passato: schliessen – schloss – geschlossen.'
+          },
+          {
+            id: 'r1q3',
+            type: 'blank',
+            prompt: 'Scegli il Präteritum corretto di «aufheben»:',
+            before: 'Der Lehrer bemerkte unsere Kekse und ',
+            after: ' sie sofort auf.',
+            answer: 'hob',
+            options: ['hob', 'hebte', 'hebt', 'hab'],
+            rule: '«aufheben» è forte: aufheben – hob auf – aufgehoben (non "hebte").'
+          },
+          {
+            id: 'r1q4',
+            type: 'blank',
+            prompt: 'Resta al Präteritum! Verbo «hineintreten»:',
+            before: 'Ricky schubste mich in den Schrank und ',
+            after: ' auch hinein.',
+            answer: 'trat',
+            options: ['trat', 'tritt', 'tretete', 'tratt'],
+            rule: '«tritt» è Präsens! Al Präteritum «treten» fa «trat» (treten – trat – getreten).'
+          },
+          {
+            id: 'r1q5',
+            type: 'blank',
+            prompt: 'Non saltare al presente! Verbo «es gibt» al passato:',
+            before: 'In meinem Quartier ',
+            after: ' es einen sehr ruhigen Jungen namens Ricky.',
+            answer: 'gab',
+            options: ['gab', 'gibt', 'gebte', 'gabt'],
+            rule: 'Nel racconto al passato «es gibt» diventa sempre «es gab».'
+          },
+          {
+            id: 'r1q6',
+            type: 'blank',
+            prompt: 'Scegli la forma corretta al Präteritum nella subordinata con «als»:',
+            before: 'Als ich ihn endlich wirklich ',
+            after: ', änderte ich meine Meinung.',
+            answer: 'kennenlernte',
+            options: ['kennenlernte', 'gekennt habe', 'kennte', 'kennengelernt'],
+            rule: 'Con «als» nel racconto si usa il Präteritum: «kennenlernen» → «kennenlernte». (E il participio di kennen è comunque «gekannt», non «gekennt»!)'
+          }
+        ]
+      },
+      {
+        id: 2,
+        cssClass: 'r2',
+        emoji: '🧭',
+        badge: 'Round 2 / 3 • Casi & Preposizioni',
+        title: 'Dativ, Akkusativ & Wo/Wohin?',
+        intro: 'Ricorda la bussola d\'oro: WO? (stato in luogo) → Dativ. WOHIN? (movimento verso) → Akkusativ. E occhio ai verbi che vogliono il Dativ!',
+        questions: [
+          {
+            id: 'r2q1',
+            type: 'blank',
+            hint: 'Verbo: jemandem etwas erzählen',
+            prompt: 'Scegli il pronome giusto:',
+            before: 'Ich will ',
+            after: ' heute eine spannende Geschichte erzählen.',
+            answer: 'dir',
+            options: ['dir', 'dich', 'du', 'dein'],
+            rule: '«erzählen» regge il Dativ della persona a cui racconti: «ich erzähle dir» (a te).'
+          },
+          {
+            id: 'r2q2',
+            type: 'blank',
+            hint: 'Verbo: jemandem zuschauen',
+            prompt: 'Completa con il caso corretto («der Lehrer»):',
+            before: 'Durch zwei kleine Spalten schauten wir ',
+            after: ' heimlich zu.',
+            answer: 'unserem Lehrer',
+            options: ['unserem Lehrer', 'unseren Lehrer', 'unser Lehrer', 'unseres Lehrers'],
+            rule: '«zuschauen» (guardare qualcuno fare qualcosa) vuole sempre il Dativ → «unserem Lehrer».'
+          },
+          {
+            id: 'r2q3',
+            type: 'blank',
+            hint: 'WO? (sta cercando lì dentro)',
+            prompt: 'Stato in luogo o movimento? («der Kühlschrank»):',
+            before: 'Der Lehrer stand im Pyjama da und suchte etwas ',
+            after: ' Kühlschrank.',
+            answer: 'im',
+            options: ['im', 'in den', 'in das', 'ins'],
+            rule: 'Cercare dentro il frigo è stato in luogo (WO?) → Dativ: «in dem» = «im Kühlschrank».'
+          },
+          {
+            id: 'r2q4',
+            type: 'blank',
+            hint: 'WOHIN? (movimento: mettere dentro)',
+            prompt: 'Scegli preposizione e caso corretti («die Hand»):',
+            before: 'Ricky legte mir einen Keks ',
+            after: ' Hand.',
+            answer: 'in meine',
+            options: ['in meine', 'in meiner', 'auf meiner', 'an meiner'],
+            rule: '«legen» indica movimento verso un posto (WOHIN?) → Akkusativ: «in meine Hand».'
+          },
+          {
+            id: 'r2q5',
+            type: 'blank',
+            hint: 'WO? (i biscotti erano a terra)',
+            prompt: 'Dove erano i biscotti? («der Boden»):',
+            before: 'Kurz vor dem Aufmachen bemerkte er unsere Kekse ',
+            after: ' Boden.',
+            answer: 'auf dem',
+            options: ['auf dem', 'an den', 'auf den', 'in den'],
+            rule: 'Sul pavimento si usa «auf» (non «an»). Essendo stato in luogo (WO?) → Dativ: «auf dem Boden».'
+          },
+          {
+            id: 'r2q6',
+            type: 'blank',
+            hint: 'Preposizione fissa: gegen + ???',
+            prompt: 'Completa con l\'articolo corretto («die Schulregeln», plurale):',
+            before: 'Vor acht Uhr in der Küche zu sein, war ',
+            after: ' Schulregeln.',
+            answer: 'gegen die',
+            options: ['gegen die', 'gegen der', 'gegen den', 'gegen dem'],
+            rule: '«gegen» regge SEMPRE l\'Akkusativ. Al plurale l\'Akkusativ è «die» → «gegen die Schulregeln».'
+          }
+        ]
+      },
+      {
+        id: 3,
+        cssClass: 'r3',
+        emoji: '🕵️',
+        badge: 'Round 3 / 3 • Detective Mode',
+        title: 'Caccia ai Calchi & Das/Dass',
+        intro: 'In ogni frase c\'è un\'espressione evidenziata che suona "tradotta dall\'italiano" o ha una trappola ortografica. Scegli la versione da vero madrelingua!',
+        questions: [
+          {
+            id: 'r3q1',
+            type: 'suspect',
+            prompt: 'Sostituisci la parte evidenziata (calco di "mi dava l\'impressione"):',
+            before: 'Er ',
+            suspect: 'gab mir die Wirkung',
+            after: ', als wäre er ein bisschen geheimnisvoll.',
+            answer: 'wirkte auf mich',
+            options: ['wirkte auf mich', 'machte mir die Wirkung', 'gab mir den Effekt', 'war mir die Wirkung'],
+            rule: 'In tedesco non si "dà l\'effetto": si usa il verbo «wirken» → «er wirkte auf mich, als wäre er...».'
+          },
+          {
+            id: 'r3q2',
+            type: 'suspect',
+            prompt: 'Sostituisci il calco di "al primo sguardo":',
+            before: 'Ich mochte ihn ',
+            suspect: 'am ersten Augenblick',
+            after: ' gar nicht.',
+            answer: 'auf den ersten Blick',
+            options: ['auf den ersten Blick', 'im ersten Blick', 'an dem ersten Augenblick', 'zu dem ersten Blick'],
+            rule: 'Espressione fissa tedesca: «auf den ersten Blick» (al primo sguardo).'
+          },
+          {
+            id: 'r3q3',
+            type: 'suspect',
+            prompt: 'Sostituisci il calco di "venne verso di noi":',
+            before: 'Plötzlich schloss der Lehrer den Kühlschrank und lief ',
+            suspect: 'gegen uns',
+            after: '!',
+            answer: 'auf uns zu',
+            options: ['auf uns zu', 'gegen wir', 'nach uns', 'bei uns'],
+            rule: '«gegen uns» significa "contro di noi" (scontro/partita). "Verso di noi" si dice «auf uns zu».'
+          },
+          {
+            id: 'r3q4',
+            type: 'suspect',
+            prompt: 'Come si dice in modo naturale "di questo / su quello"?',
+            before: 'Die restlichen Tage im Klassenlager redeten wir nur ',
+            suspect: 'über das',
+            after: '.',
+            answer: 'darüber',
+            options: ['darüber', 'über dem', 'für das', 'davon das'],
+            rule: 'Per riferirsi a un fatto o a una cosa, invece di «über + das» il tedesco usa «darüber».'
+          },
+          {
+            id: 'r3q5',
+            type: 'suspect',
+            prompt: 'Volevi dire "un\'amicizia incredibile / fantastica":',
+            before: 'Seitdem haben wir eine ',
+            suspect: 'unbegreifliche',
+            after: ' Freundschaft!',
+            answer: 'unglaubliche',
+            options: ['unglaubliche', 'unverständliche', 'unbegreifbare', 'gefüllte'],
+            rule: 'Attenzione ai falsi amici: «unbegreiflich» significa "incomprensibile", mentre "incredibile" è «unglaublich»!'
+          },
+          {
+            id: 'r3q6',
+            type: 'suspect',
+            prompt: 'Trappola classica «das» vs «dass»:',
+            before: '',
+            suspect: 'Dass',
+            after: ' wissen Ricky und ich bis heute nicht!',
+            answer: 'Das',
+            options: ['Das', 'Dass (è giusto così)', 'Was', 'Dem'],
+            rule: 'Trucco infallibile: se puoi sostituirlo con «dieses» ("questo"), va sempre «das» con una sola S!'
+          }
+        ]
+      }
+    ];
+
+    // Flatten tutte le domande con metadati del round
+    const ALL_QUESTIONS = ROUNDS.flatMap(r =>
+      r.questions.map(q => ({ ...q, roundId: r.id, roundBadge: r.badge, roundCss: r.cssClass }))
+    );
+
+    const state = {
+      mode: 'full', // 'full' | 'review'
+      queue: [],
+      index: 0,
+      correct: 0,
+      combo: 0,
+      maxCombo: 0,
+      mistakes: [],
+      answered: false,
+      lastShownRound: null
+    };
+
+    const appEl = document.getElementById('app');
+    const progressEl = document.getElementById('progress-fill');
+    const comboEl = document.getElementById('combo-badge');
+    const soundBtn = document.getElementById('sound-btn');
+
+    function updateSoundIcon() {
+      soundBtn.textContent = DeutschStorage.isSoundEnabled() ? '🔊' : '🔇';
+    }
+    updateSoundIcon();
+    soundBtn.addEventListener('click', () => {
+      DeutschStorage.toggleSound();
+      updateSoundIcon();
+    });
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateProgress() {
+      const total = state.queue.length || 1;
+      const pct = Math.round((state.index / total) * 100);
+      progressEl.style.width = `${pct}%`;
+      comboEl.textContent = state.combo >= 2 ? `🔥 x${state.combo}` : '';
+    }
+
+    function renderStartScreen() {
+      progressEl.style.width = '0%';
+      comboEl.textContent = '';
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">🍪</div>
+          <span class="mission-badge">Mission 1 • 3 Round • ~7 minuti</span>
+          <h1 style="margin: 12px 0 8px; font-size: 1.6rem;">Das Klassenlager-Geheimnis</h1>
+          <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 22px;">
+            18 sfide rapide basate sul tuo tema <em>«Ein ungleiches Paar»</em>:
+            <strong>Präteritum</strong>, <strong>Dativ/Akkusativ</strong> e <strong>Caccia ai Calchi</strong>.
+            Alla fine potrai rigiocare subito solo le eventuali risposte sbagliate!
+          </p>
+          <div class="score-summary">
+            <div class="summary-box">
+              <div class="val">3</div>
+              <div class="lbl">Round</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">18</div>
+              <div class="lbl">Domande</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">★★★</div>
+              <div class="lbl">Obiettivo</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="start-btn" type="button">Inizia la Missione →</button>
+        </section>
+      `;
+      document.getElementById('start-btn').addEventListener('click', () => startMission('full'));
+    }
+
+    function startMission(mode, customQueue) {
+      state.mode = mode;
+      state.queue = customQueue ? [...customQueue] : [...ALL_QUESTIONS];
+      state.index = 0;
+      state.correct = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.mistakes = [];
+      state.answered = false;
+      state.lastShownRound = null;
+      nextStep();
+    }
+
+    function nextStep() {
+      if (state.index >= state.queue.length) {
+        renderSummary();
+        return;
+      }
+
+      const q = state.queue[state.index];
+      // In modalità completa mostra la schermata introduttiva di ogni nuovo round
+      if (state.mode === 'full' && state.lastShownRound !== q.roundId) {
+        state.lastShownRound = q.roundId;
+        const roundInfo = ROUNDS.find(r => r.id === q.roundId);
+        renderRoundIntro(roundInfo);
+        return;
+      }
+
+      renderQuestion(q);
+    }
+
+    function renderRoundIntro(round) {
+      updateProgress();
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">${round.emoji}</div>
+          <div class="round-banner ${round.cssClass}">${round.badge}</div>
+          <h2 style="margin: 8px 0 10px; font-size: 1.5rem;">${round.title}</h2>
+          <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 24px;">
+            ${round.intro}
+          </p>
+          <button class="btn btn-primary" id="go-round-btn" type="button">Via al Round ${round.id} →</button>
+        </section>
+      `;
+      document.getElementById('go-round-btn').addEventListener('click', () => {
+        renderQuestion(state.queue[state.index]);
+      });
+    }
+
+    function renderQuestion(q) {
+      state.answered = false;
+      updateProgress();
+
+      const options = shuffle(q.options);
+      const qNumber = state.index + 1;
+      const total = state.queue.length;
+      const roundLabel = state.mode === 'review' ? '🔁 Ripasso Errori' : q.roundBadge;
+
+      const sentenceHTML = q.type === 'blank'
+        ? `${q.before}<span class="blank" id="target-slot">___</span>${q.after}`
+        : `${q.before}<span class="suspect" id="target-slot">${q.suspect}</span>${q.after}`;
+
+      appEl.innerHTML = `
+        <section class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="round-banner ${q.roundCss}" style="margin-bottom:0;">${roundLabel}</span>
+            <span style="color:var(--text-muted); font-size:0.88rem; font-weight:700;">Domanda ${qNumber} / ${total}</span>
+          </div>
+
+          <div style="margin-top:16px;">
+            ${q.hint ? `<div class="hint-chip">💡 ${q.hint}</div>` : ''}
+            <p class="question-prompt">${q.prompt}</p>
+            <div class="sentence-box">${sentenceHTML}</div>
+          </div>
+
+          <div class="options-grid" id="options-grid">
+            ${options.map(opt => `<button class="option-btn" type="button" data-val="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`).join('')}
+          </div>
+
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <p class="feedback-text" id="feedback-text"></p>
+            <div class="next-row">
+              <button class="btn btn-primary btn-sm" id="next-btn" type="button">Avanti →</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleAnswer(q, btn));
+      });
+    }
+
+    function handleAnswer(q, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const chosen = clickedBtn.getAttribute('data-val');
+      const isCorrect = chosen === q.answer;
+
+      const allBtns = document.querySelectorAll('.option-btn');
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.getAttribute('data-val') === q.answer) {
+          b.classList.add('correct');
+        }
+      });
+
+      const slot = document.getElementById('target-slot');
+      const fbBox = document.getElementById('feedback-box');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbText = document.getElementById('feedback-text');
+
+      if (isCorrect) {
+        state.correct++;
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        DeutschStorage.playTone('ok');
+
+        slot.textContent = q.answer;
+        slot.className = 'blank filled-ok';
+
+        fbBox.classList.add('show', 'ok');
+        fbTitle.textContent = state.combo >= 3 ? `✅ Perfetto! Combo x${state.combo}!` : '✅ Esatto!';
+        fbText.textContent = q.rule;
+      } else {
+        state.combo = 0;
+        state.mistakes.push(q);
+        clickedBtn.classList.add('wrong');
+        DeutschStorage.playTone('err');
+
+        slot.textContent = q.answer;
+        slot.className = 'blank filled-err';
+
+        fbBox.classList.add('show', 'err');
+        fbTitle.textContent = `❌ Quasi! La forma giusta è «${q.answer}»`;
+        fbText.textContent = q.rule;
+      }
+
+      comboEl.textContent = state.combo >= 2 ? `🔥 x${state.combo}` : '';
+
+      document.getElementById('next-btn').addEventListener('click', () => {
+        state.index++;
+        nextStep();
+      });
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      comboEl.textContent = '';
+
+      const total = state.queue.length;
+      const pct = Math.round((state.correct / total) * 100);
+      let stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
+      let xpInfo = '';
+
+      if (state.mode === 'full') {
+        const res = DeutschStorage.recordMissionResult(MISSION_ID, state.correct, total);
+        stars = res.stars;
+        xpInfo = `+${res.earnedXp} XP`;
+      } else {
+        xpInfo = state.mistakes.length === 0 ? 'Ripasso perfetto!' : 'Ottimo allenamento!';
+      }
+
+      if (stars >= 2 || state.mistakes.length === 0) {
+        DeutschStorage.playTone('win');
+      }
+
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      const headline = pct === 100
+        ? 'Incredibile! 100% senza errori!'
+        : pct >= 80
+          ? 'Ottimo lavoro, quasi perfetto!'
+          : pct >= 60
+            ? 'Buon risultato! Rigioca gli errori per fissarli.'
+            : 'Buon riscaldamento! Riprova subito gli errori.';
+
+      const mistakesHtml = state.mistakes.length > 0
+        ? `
+          <div style="text-align:left; margin-top:20px;">
+            <div class="section-title" style="margin-top:0;">Le carte da ricordare (${state.mistakes.length})</div>
+            <div class="review-list">
+              ${state.mistakes.map(m => `
+                <div class="review-item">
+                  <div class="rev-sent">${escapeHtml(m.before)}<span style="color:var(--success); text-decoration:underline;">${escapeHtml(m.answer)}</span>${escapeHtml(m.after)}</div>
+                  <div class="rev-rule">${escapeHtml(m.rule)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `
+        : `<p style="color:var(--success); font-weight:700; margin:16px 0 24px;">🏆 Nessun errore in questa sessione!</p>`;
+
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">${pct === 100 ? '🏆' : pct >= 70 ? '🎉' : '💪'}</div>
+          <h2 style="margin:0;">${headline}</h2>
+          <div class="stars-display" style="color:var(--accent);">${starStr}</div>
+
+          <div class="score-summary">
+            <div class="summary-box">
+              <div class="val">${state.correct}/${total}</div>
+              <div class="lbl">Corrette</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">${pct}%</div>
+              <div class="lbl">Precisione</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">${xpInfo}</div>
+              <div class="lbl">${state.mode === 'full' ? 'Guadagnati' : 'Modalità Ripasso'}</div>
+            </div>
+          </div>
+
+          ${mistakesHtml}
+
+          <div class="actions-row">
+            ${state.mistakes.length > 0 ? `<button class="btn btn-warning" id="retry-mistakes-btn" type="button">🔁 Rigioca solo gli errori (${state.mistakes.length})</button>` : ''}
+            <button class="btn btn-primary" id="replay-all-btn" type="button">↺ Rigioca tutta la missione</button>
+            <a class="btn btn-secondary" href="../index.html">← Torna all'indice</a>
+          </div>
+        </section>
+      `;
+
+      const retryBtn = document.getElementById('retry-mistakes-btn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => startMission('review', state.mistakes));
+      }
+      document.getElementById('replay-all-btn').addEventListener('click', () => startMission('full'));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    renderStartScreen();
+  </script>
+</body>
+</html>

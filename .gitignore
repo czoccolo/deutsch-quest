@@ -1,0 +1,6 @@
+# Non pubblicare mai temi/PDF personali su GitHub Pages
+*.pdf
+
+# File di sistema
+.DS_Store
+Thumbs.db

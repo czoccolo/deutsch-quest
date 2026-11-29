@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Deutsch Quest" />
+  <title>Deutsch Quest — Minigiochi di Tedesco</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1>Deutsch Quest</h1>
+          <p>Allenamento interattivo • 1. Sek</p>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-pill xp" id="stat-xp">⚡ 0 XP</div>
+        <div class="stat-pill stars" id="stat-stars">★ 0</div>
+        <div class="stat-pill streak" id="stat-streak">🔥 0 giorni</div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h2>Pronto per la prossima sfida?</h2>
+      <p>
+        Ogni missione dura circa <strong>5–7 minuti</strong> ed è costruita per trasformare gli errori più frequenti nei temi in punti facili. Scegli una missione qui sotto!
+      </p>
+    </section>
+
+    <div class="section-title">Missioni disponibili</div>
+    <div class="mission-grid" id="mission-grid">
+      <!-- Missione 1 -->
+      <article class="mission-card playable" data-mission="mission-01">
+        <div class="mission-header">
+          <span class="mission-badge">Mission 1 • ~7 min</span>
+          <span class="mission-stars" id="stars-mission-01">☆☆☆</span>
+        </div>
+        <h3 class="mission-title">🍪 Das Klassenlager-Geheimnis</h3>
+        <p class="mission-desc">
+          3 round rapidi ispirati al tema <em>«Ein ungleiches Paar»</em>: doma i verbi ribelli al Präteritum, supera le trappole di Dativ/Akkusativ e smaschera i calchi dall'italiano.
+        </p>
+        <div class="tag-list">
+          <span class="tag">Präteritum</span>
+          <span class="tag">Dativ / Akkusativ</span>
+          <span class="tag">Wo vs. Wohin</span>
+          <span class="tag">Das / Dass</span>
+        </div>
+        <div class="mission-footer">
+          <span class="best-score" id="score-mission-01">Non ancora giocata</span>
+          <a class="btn btn-primary btn-sm" href="games/mission-01-klassenlager.html">Gioca →</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="section-title">Prossime missioni (in arrivo)</div>
+    <div class="mission-grid">
+      <article class="mission-card locked">
+        <div class="mission-header">
+          <span class="mission-badge">In arrivo</span>
+          <span class="mission-stars">🔒</span>
+        </div>
+        <h3 class="mission-title">⚽ Fussball-Reporter</h3>
+        <p class="mission-desc">
+          Riordina i blocchi delle frasi (<em>Satzbau</em>): dove vanno <em>gerne</em> e <em>gemeinsam</em>? E dove finisce il verbo dopo <em>dass</em>?
+        </p>
+        <div class="tag-list">
+          <span class="tag">Satzbau</span>
+          <span class="tag">Nebensätze</span>
+        </div>
+      </article>
+
+      <article class="mission-card locked">
+        <div class="mission-header">
+          <span class="mission-badge">In arrivo</span>
+          <span class="mission-stars">🔒</span>
+        </div>
+        <h3 class="mission-title">🐱 Katzen-Doku</h3>
+        <p class="mission-desc">
+          Prima e dopo nel passato (<em>Plusquamperfekt</em>), aggettivi e <em>n-Deklination</em> (<em>einen Jungen</em>) in stile documentario.
+        </p>
+        <div class="tag-list">
+          <span class="tag">Plusquamperfekt</span>
+          <span class="tag">Adjektive</span>
+        </div>
+      </article>
+    </div>
+
+    <p class="footer-note">
+      I punteggi vengono salvati automaticamente su questo dispositivo.
+    </p>
+  </div>
+
+  <script src="assets/storage.js"></script>
+  <script>
+    (function renderHub() {
+      const data = DeutschStorage.load();
+      document.getElementById('stat-xp').textContent = `⚡ ${data.xp || 0} XP`;
+      document.getElementById('stat-stars').textContent = `★ ${DeutschStorage.totalStars(data)}`;
+      const streak = data.streak || 0;
+      document.getElementById('stat-streak').textContent = `🔥 ${streak} ${streak === 1 ? 'giorno' : 'giorni'}`;
+
+      const m1 = data.missions['mission-01'];
+      if (m1) {
+        const filled = '★'.repeat(m1.stars);
+        const empty = '☆'.repeat(3 - m1.stars);
+        document.getElementById('stars-mission-01').textContent = filled + empty;
+        document.getElementById('score-mission-01').textContent = `Record: ${m1.bestScore}/${m1.bestTotal}`;
+      }
+    })();
+  </script>
+</body>
+</html>
