@@ -56,25 +56,32 @@
           <a class="btn btn-primary btn-sm" href="games/mission-01-klassenlager.html">Gioca →</a>
         </div>
       </article>
+
+      <!-- Missione 2 -->
+      <article class="mission-card playable" data-mission="mission-02">
+        <div class="mission-header">
+          <span class="mission-badge">Mission 2 • ~7 min</span>
+          <span class="mission-stars" id="stars-mission-02">☆☆☆</span>
+        </div>
+        <h3 class="mission-title">⚽ Fussball-Reporter</h3>
+        <p class="mission-desc">
+          Costruisci le frasi della telecronaca toccando i blocchi nell'ordine giusto e fai l'arbitro VAR: dove vanno <em>gerne</em>, <em>gemeinsam</em> e il verbo dopo <em>dass</em>?
+        </p>
+        <div class="tag-list">
+          <span class="tag">Satzbau</span>
+          <span class="tag">Regola V2</span>
+          <span class="tag">dass / weil / denn</span>
+          <span class="tag">VAR Mode</span>
+        </div>
+        <div class="mission-footer">
+          <span class="best-score" id="score-mission-02">Non ancora giocata</span>
+          <a class="btn btn-primary btn-sm" href="games/mission-02-fussball.html">Gioca →</a>
+        </div>
+      </article>
     </div>
 
     <div class="section-title">Prossime missioni (in arrivo)</div>
     <div class="mission-grid">
-      <article class="mission-card locked">
-        <div class="mission-header">
-          <span class="mission-badge">In arrivo</span>
-          <span class="mission-stars">🔒</span>
-        </div>
-        <h3 class="mission-title">⚽ Fussball-Reporter</h3>
-        <p class="mission-desc">
-          Riordina i blocchi delle frasi (<em>Satzbau</em>): dove vanno <em>gerne</em> e <em>gemeinsam</em>? E dove finisce il verbo dopo <em>dass</em>?
-        </p>
-        <div class="tag-list">
-          <span class="tag">Satzbau</span>
-          <span class="tag">Nebensätze</span>
-        </div>
-      </article>
-
       <article class="mission-card locked">
         <div class="mission-header">
           <span class="mission-badge">In arrivo</span>
@@ -105,13 +112,15 @@
       const streak = data.streak || 0;
       document.getElementById('stat-streak').textContent = `🔥 ${streak} ${streak === 1 ? 'giorno' : 'giorni'}`;
 
-      const m1 = data.missions['mission-01'];
-      if (m1) {
-        const filled = '★'.repeat(m1.stars);
-        const empty = '☆'.repeat(3 - m1.stars);
-        document.getElementById('stars-mission-01').textContent = filled + empty;
-        document.getElementById('score-mission-01').textContent = `Record: ${m1.bestScore}/${m1.bestTotal}`;
-      }
+      document.querySelectorAll('.mission-card.playable[data-mission]').forEach(card => {
+        const id = card.getAttribute('data-mission');
+        const m = data.missions[id];
+        if (!m) return;
+        const starsEl = document.getElementById(`stars-${id}`);
+        const scoreEl = document.getElementById(`score-${id}`);
+        if (starsEl) starsEl.textContent = '★'.repeat(m.stars) + '☆'.repeat(3 - m.stars);
+        if (scoreEl) scoreEl.textContent = `Record: ${m.bestScore}/${m.bestTotal}`;
+      });
     })();
   </script>
 </body>
