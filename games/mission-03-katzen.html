@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Mission 3: Katzen-Doku — Deutsch Quest</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Top navigation -->
+    <nav class="game-nav">
+      <a class="btn btn-secondary btn-sm" href="../index.html">← Indice</a>
+      <div class="progress-wrap" aria-label="Progresso missione">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="combo-badge" id="combo-badge"></span>
+      <button class="sound-btn" id="sound-btn" type="button" title="Attiva/disattiva suoni" aria-label="Audio">🔊</button>
+    </nav>
+
+    <main id="app"></main>
+  </div>
+
+  <script src="../assets/storage.js"></script>
+  <script>
+    const MISSION_ID = 'mission-03';
+
+    const ROUNDS = [
+      {
+        id: 1,
+        cssClass: 'r1',
+        emoji: '🎬',
+        badge: 'Round 1 / 3 • Plusquamperfekt',
+        title: 'Prima e Dopo nel Passato',
+        intro: 'Quando in una storia al passato racconti qualcosa che era successo PRIMA, usi il Plusquamperfekt: «hatte» o «war» (per movimento/cambio di stato) + participio passato!',
+        questions: [
+          {
+            id: 'm3r1q1',
+            type: 'blank',
+            hint: 'PRIMA aveva pensato → POI se ne pentì (bereute)',
+            prompt: 'Completa la voce del documentario al Plusquamperfekt:',
+            before: 'Der Kameramann bereute sofort, was er zuerst über den scheuen Kater ',
+            after: '.',
+            answer: 'gedacht hatte',
+            options: ['gedacht hatte', 'gedacht habe', 'dachte', 'gedacht war'],
+            rule: 'Nelle storie al passato, per un\'azione anteriore non si usa «habe» (Perfekt), ma «hatte» (Plusquamperfekt): «gedacht hatte».'
+          },
+          {
+            id: 'm3r1q2',
+            type: 'blank',
+            hint: 'aufwachen = cambio di stato → «war» o «hatte»?',
+            prompt: 'Scegli il Plusquamperfekt corretto di «aufwachen»:',
+            before: 'Nachdem der kleine Kater ',
+            after: ', schlich er leise in die Küche.',
+            answer: 'aufgewacht war',
+            options: ['aufgewacht war', 'aufgewacht hatte', 'aufgewacht ist', 'aufwachte war'],
+            rule: '«aufwachen» (svegliarsi) indica un cambio di stato, quindi vuole l\'ausiliare «sein» → al Plusquamperfekt: «aufgewacht war».'
+          },
+          {
+            id: 'm3r1q3',
+            type: 'blank',
+            hint: 'finden → ausiliare «haben»',
+            prompt: 'Completa con il Plusquamperfekt di «finden»:',
+            before: 'Die Katze suchte das geheime Versteck, das sie am Vortag ',
+            after: '.',
+            answer: 'gefunden hatte',
+            options: ['gefunden hatte', 'gefunden habe', 'gefunden war', 'gefindet hatte'],
+            rule: '«finden – fand – gefunden» usa «haben» → «gefunden hatte».'
+          },
+          {
+            id: 'm3r1q4',
+            type: 'blank',
+            hint: 'klettern (arrampicarsi) = movimento verso un punto → «war»',
+            prompt: 'Scegli il Plusquamperfekt corretto di «klettern»:',
+            before: 'Als der Schneeleopard auf den hohen Felsen ',
+            after: ', beobachtete er ruhig das Tal.',
+            answer: 'geklettert war',
+            options: ['geklettert war', 'geklettert hatte', 'geklettert ist', 'kletterte war'],
+            rule: 'Con un verbo di movimento con meta («auf den Felsen klettern») si usa «sein» → «geklettert war».'
+          },
+          {
+            id: 'm3r1q5',
+            type: 'blank',
+            hint: 'schlafen → ausiliare «haben»',
+            prompt: 'Completa la frase sul tigrotto:',
+            before: 'Wir filmten den Tiger, nachdem er eine ganze Stunde im Schatten ',
+            after: '.',
+            answer: 'geschlafen hatte',
+            options: ['geschlafen hatte', 'geschlafen war', 'geschlafen habe', 'geschlaft hatte'],
+            rule: '«schlafen – schlief – geschlafen» usa sempre «haben» → «geschlafen hatte».'
+          },
+          {
+            id: 'm3r1q6',
+            type: 'blank',
+            hint: 'kennenlernen → participio «kennengelernt»',
+            prompt: 'Completa con il Plusquamperfekt corretto:',
+            before: 'Erst als ich den neuen Nachbarskater wirklich ',
+            after: ', wurden wir beste Freunde.',
+            answer: 'kennengelernt hatte',
+            options: ['kennengelernt hatte', 'gekennt hatte', 'kennengelernt habe', 'kennengelernt war'],
+            rule: '«kennenlernen» al Plusquamperfekt fa «kennengelernt hatte» (mai «gekennt» e mai «habe» in un racconto al passato).'
+          }
+        ]
+      },
+      {
+        id: 2,
+        cssClass: 'r2',
+        emoji: '🦁',
+        badge: 'Round 2 / 3 • Aggettivi & n-Deklination',
+        title: 'Zoom sui Dettagli',
+        intro: 'Metti a fuoco le desinenze! Occhio alla n-Deklination (einen Jungen, einen Löwen) e agli aggettivi al plurale (con articolo → -en, senza articolo → -e).',
+        questions: [
+          {
+            id: 'm3r2q1',
+            type: 'blank',
+            hint: 'der Löwe (n-Deklination, come der Junge!)',
+            prompt: 'Scegli la forma corretta all\'Akkusativ:',
+            before: 'Im Dokumentarfilm sahen wir einen mutigen ',
+            after: ' durch die Savanne laufen.',
+            answer: 'Löwen',
+            options: ['Löwen', 'Löwe', 'Löwes', 'Löw'],
+            rule: '«der Löwe» appartiene alla n-Deklination (proprio come «der Junge»): in tutti i casi tranne il Nominativ prende la -n → «einen Löwen»!'
+          },
+          {
+            id: 'm3r2q2',
+            type: 'blank',
+            hint: 'der Junge (n-Deklination!)',
+            prompt: 'Completa con l\'Akkusativ corretto:',
+            before: 'Neben dem Gartenzaun entdeckte die Katze einen netten ',
+            after: '.',
+            answer: 'Jungen',
+            options: ['Jungen', 'Junge', 'Junges', 'Junger'],
+            rule: '«der Junge» segue la n-Deklination: all\'Akkusativ si scrive sempre «einen Jungen» (con la -n finale!).'
+          },
+          {
+            id: 'm3r2q3',
+            type: 'blank',
+            hint: 'Plurale DOPO possessivo «seine» → -en',
+            prompt: 'Scegli la desinenza corretta dell\'aggettivo:',
+            before: 'Der Tiger gähnte und zeigte plötzlich seine ',
+            after: ' Zähne.',
+            answer: 'weissen',
+            options: ['weissen', 'weisse', 'weisser', 'weissem'],
+            rule: 'Al plurale dopo un articolo o possessivo (die / meine / seine), l\'aggettivo finisce SEMPRE in -en → «seine weissen Zähne».'
+          },
+          {
+            id: 'm3r2q4',
+            type: 'blank',
+            hint: 'Plurale SENZA articolo (dopo «zwei») → -e',
+            prompt: 'Scegli la desinenza corretta:',
+            before: 'Die Katze spähte neugierig durch zwei ',
+            after: ' Spalten im Holzzaun.',
+            answer: 'kleine',
+            options: ['kleine', 'kleinen', 'kleiner', 'kleines'],
+            rule: 'Dopo un numero (zwei, drei...) senza articolo, all\'Akkusativ plurale l\'aggettivo prende solo -e → «durch zwei kleine Spalten».'
+          },
+          {
+            id: 'm3r2q5',
+            type: 'blank',
+            hint: 'die Strasse (femminile singolare, come die Schule)',
+            prompt: 'Completa con la forma corretta:',
+            before: 'Beide Kater gingen jeden Morgen in ',
+            after: ' Strasse auf Entdeckungstour.',
+            answer: 'die gleiche',
+            options: ['die gleiche', 'die gleichen', 'den gleiche', 'der gleiche'],
+            rule: '«die Strasse» (e «die Schule») sono femminili singolari: all\'Akkusativ l\'aggettivo dopo «die» prende -e → «die gleiche Strasse».'
+          },
+          {
+            id: 'm3r2q6',
+            type: 'blank',
+            hint: 'Durata di tempo senza preposizione → Akkusativ plurale',
+            prompt: 'Scegli il plurale corretto di «der Tag»:',
+            before: 'Die ganzen restlichen ',
+            after: ' lag der Kater faul in der Sonne.',
+            answer: 'Tage',
+            options: ['Tage', 'Tagen', 'Tag', 'Tages'],
+            rule: 'Senza preposizione, la durata di tempo è all\'Akkusativ plurale («die ganzen restlichen Tage»). La -n («Tagen») si usa solo al Dativ!'
+          }
+        ]
+      },
+      {
+        id: 3,
+        cssClass: 'r3',
+        emoji: '🎥',
+        badge: 'Round 3 / 3 • Sala di Montaggio',
+        title: 'Radar di Revisione Finale',
+        intro: 'Prima di mandare in onda la Doku (o consegnare un Aufsatz!), passa tutte le scene al radar: maiuscole, parole simili e piccole trappole ortografiche!',
+        questions: [
+          {
+            id: 'm3r3q1',
+            type: 'blank',
+            hint: 'Avverbio ("via") vs sostantivo ("la strada")',
+            prompt: 'Maiuscola o minuscola?',
+            before: 'Nach dem Fressen lief die Katze blitzschnell wieder ',
+            after: '.',
+            answer: 'weg',
+            options: ['weg', 'Weg', 'Wege', 'wegge'],
+            rule: '«weg» ("via", da weggehen/weglaufen) è un avverbio e va MINUSCOLO! «der Weg» (maiuscolo) significa "il sentiero / la strada".'
+          },
+          {
+            id: 'm3r3q2',
+            type: 'blank',
+            hint: 'fühlen (sentire) vs füllen (riempire)',
+            prompt: 'Attenzione alle due parole quasi identiche!',
+            before: 'Der ruhige Kater war ',
+            after: ' das genaue Gegenteil seines wilden Bruders.',
+            answer: 'gefühlt',
+            options: ['gefühlt', 'gefüllt', 'füllte', 'gefühle'],
+            rule: '«gefühlt» viene da «fühlen» ("a sensazione / praticamente"); «gefüllt» viene da «füllen» ("riempito", come un bicchiere!).'
+          },
+          {
+            id: 'm3r3q3',
+            type: 'blank',
+            hint: 'Stato in luogo ("all\'aperto")',
+            prompt: 'Scegli la forma corretta:',
+            before: 'Am liebsten verbringt unsere Katze den ganzen Sommertag ',
+            after: '.',
+            answer: 'draussen',
+            options: ['draussen', 'nach drausser', 'nach draussen', 'drausser'],
+            rule: 'Per lo stato in luogo ("all\'aperto / fuori") si usa semplicemente «draussen» (senza «nach»!). «nach draussen» si usa solo per uscire.'
+          },
+          {
+            id: 'm3r3q4',
+            type: 'blank',
+            hint: 'Confronto con il soggetto dopo «wie»',
+            prompt: 'Scegli il pronome giusto:',
+            before: 'Der kleine Kater wollte genauso schlau sein wie ',
+            after: '!',
+            answer: 'ich',
+            options: ['ich', 'mich', 'mir', 'mein'],
+            rule: 'Quando confronti con il soggetto («wie ich [es bin]»), dopo «wie» si usa il Nominativ: «wie ich», non «wie mich»!'
+          },
+          {
+            id: 'm3r3q5',
+            type: 'blank',
+            hint: 'Stile scritto per i temi (non il «wo» del parlato svizzero!)',
+            prompt: 'Scegli il pronome relativo corretto per un tema:',
+            before: 'An dem Tag, ',
+            after: ' der Löwe zum ersten Mal brüllte, waren alle still.',
+            answer: 'an dem',
+            options: ['an dem', 'wo', 'was', 'in dem'],
+            rule: 'Nel parlato svizzero si usa spesso «wo», ma nei temi di tedesco standard serve il relativo corretto: «an dem Tag, an dem...».'
+          },
+          {
+            id: 'm3r3q6',
+            type: 'blank',
+            hint: 'der Keks (maschile) all\'Akkusativ',
+            prompt: 'Completa la scena finale del documentario:',
+            before: 'Plötzlich sprang der Kater auf den Tisch und schnappte sich ',
+            after: ' letzten Keks!',
+            answer: 'den',
+            options: ['den', 'das', 'der', 'dem'],
+            rule: 'Nel tedesco standard «der Keks» è maschile → all\'Akkusativ diventa «den letzten Keks».'
+          }
+        ]
+      }
+    ];
+
+    const ALL_QUESTIONS = ROUNDS.flatMap(r =>
+      r.questions.map(q => ({ ...q, roundId: r.id, roundBadge: r.badge, roundCss: r.cssClass }))
+    );
+
+    const state = {
+      mode: 'full',
+      queue: [],
+      index: 0,
+      correct: 0,
+      combo: 0,
+      mistakes: [],
+      answered: false,
+      lastShownRound: null
+    };
+
+    const appEl = document.getElementById('app');
+    const progressEl = document.getElementById('progress-fill');
+    const comboEl = document.getElementById('combo-badge');
+    const soundBtn = document.getElementById('sound-btn');
+
+    function updateSoundIcon() {
+      soundBtn.textContent = DeutschStorage.isSoundEnabled() ? '🔊' : '🔇';
+    }
+    updateSoundIcon();
+    soundBtn.addEventListener('click', () => {
+      DeutschStorage.toggleSound();
+      updateSoundIcon();
+    });
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateProgress() {
+      const total = state.queue.length || 1;
+      const pct = Math.round((state.index / total) * 100);
+      progressEl.style.width = `${pct}%`;
+      comboEl.textContent = state.combo >= 2 ? `🔥 x${state.combo}` : '';
+    }
+
+    function renderStartScreen() {
+      progressEl.style.width = '0%';
+      comboEl.textContent = '';
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">🐱</div>
+          <span class="mission-badge">Mission 3 • 3 Round • ~7 minuti</span>
+          <h1 style="margin: 12px 0 8px; font-size: 1.6rem;">Katzen-Doku</h1>
+          <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 22px;">
+            Sei il regista di un documentario sui felini! 18 sfide rapide su <strong>Plusquamperfekt</strong>, <strong>aggettivi &amp; n-Deklination</strong> e <strong>radar di revisione finale</strong>.
+          </p>
+          <div class="score-summary">
+            <div class="summary-box">
+              <div class="val">3</div>
+              <div class="lbl">Round</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">18</div>
+              <div class="lbl">Scene</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">★★★</div>
+              <div class="lbl">Obiettivo</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="start-btn" type="button">Ciak, si gira! →</button>
+        </section>
+      `;
+      document.getElementById('start-btn').addEventListener('click', () => startMission('full'));
+    }
+
+    function startMission(mode, customQueue) {
+      state.mode = mode;
+      state.queue = customQueue ? [...customQueue] : [...ALL_QUESTIONS];
+      state.index = 0;
+      state.correct = 0;
+      state.combo = 0;
+      state.mistakes = [];
+      state.answered = false;
+      state.lastShownRound = null;
+      nextStep();
+    }
+
+    function nextStep() {
+      if (state.index >= state.queue.length) {
+        renderSummary();
+        return;
+      }
+
+      const q = state.queue[state.index];
+      if (state.mode === 'full' && state.lastShownRound !== q.roundId) {
+        state.lastShownRound = q.roundId;
+        const roundInfo = ROUNDS.find(r => r.id === q.roundId);
+        renderRoundIntro(roundInfo);
+        return;
+      }
+
+      renderQuestion(q);
+    }
+
+    function renderRoundIntro(round) {
+      updateProgress();
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">${round.emoji}</div>
+          <div class="round-banner ${round.cssClass}">${round.badge}</div>
+          <h2 style="margin: 8px 0 10px; font-size: 1.5rem;">${round.title}</h2>
+          <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 24px;">
+            ${round.intro}
+          </p>
+          <button class="btn btn-primary" id="go-round-btn" type="button">Via al Round ${round.id} →</button>
+        </section>
+      `;
+      document.getElementById('go-round-btn').addEventListener('click', () => {
+        renderQuestion(state.queue[state.index]);
+      });
+    }
+
+    function renderQuestion(q) {
+      state.answered = false;
+      updateProgress();
+
+      const options = shuffle(q.options);
+      const qNumber = state.index + 1;
+      const total = state.queue.length;
+      const roundLabel = state.mode === 'review' ? '🔁 Ripasso Errori' : q.roundBadge;
+
+      const sentenceHTML = `${escapeHtml(q.before)}<span class="blank" id="target-slot">___</span>${escapeHtml(q.after)}`;
+
+      appEl.innerHTML = `
+        <section class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="round-banner ${q.roundCss}" style="margin-bottom:0;">${roundLabel}</span>
+            <span style="color:var(--text-muted); font-size:0.88rem; font-weight:700;">Scena ${qNumber} / ${total}</span>
+          </div>
+
+          <div style="margin-top:16px;">
+            ${q.hint ? `<div class="hint-chip">💡 ${escapeHtml(q.hint)}</div>` : ''}
+            <p class="question-prompt">${escapeHtml(q.prompt)}</p>
+            <div class="sentence-box">${sentenceHTML}</div>
+          </div>
+
+          <div class="options-grid" id="options-grid">
+            ${options.map(opt => `<button class="option-btn" type="button" data-val="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`).join('')}
+          </div>
+
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <p class="feedback-text" id="feedback-text"></p>
+            <div class="next-row">
+              <button class="btn btn-primary btn-sm" id="next-btn" type="button">Avanti →</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleAnswer(q, btn));
+      });
+    }
+
+    function handleAnswer(q, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const chosen = clickedBtn.getAttribute('data-val');
+      const isCorrect = chosen === q.answer;
+
+      document.querySelectorAll('.option-btn').forEach(b => {
+        b.disabled = true;
+        if (b.getAttribute('data-val') === q.answer) {
+          b.classList.add('correct');
+        }
+      });
+
+      const slot = document.getElementById('target-slot');
+      const fbBox = document.getElementById('feedback-box');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbText = document.getElementById('feedback-text');
+
+      if (isCorrect) {
+        state.correct++;
+        state.combo++;
+        DeutschStorage.playTone('ok');
+
+        slot.textContent = q.answer;
+        slot.className = 'blank filled-ok';
+
+        fbBox.classList.add('show', 'ok');
+        fbTitle.textContent = state.combo >= 3 ? `✅ Buona la prima! Combo x${state.combo}!` : '✅ Scena perfetta!';
+        fbText.textContent = q.rule;
+      } else {
+        state.combo = 0;
+        state.mistakes.push(q);
+        clickedBtn.classList.add('wrong');
+        DeutschStorage.playTone('err');
+
+        slot.textContent = q.answer;
+        slot.className = 'blank filled-err';
+
+        fbBox.classList.add('show', 'err');
+        fbTitle.textContent = `❌ Taglia e rifai! La forma giusta è «${q.answer}»`;
+        fbText.textContent = q.rule;
+      }
+
+      comboEl.textContent = state.combo >= 2 ? `🔥 x${state.combo}` : '';
+
+      document.getElementById('next-btn').addEventListener('click', () => {
+        state.index++;
+        nextStep();
+      });
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      comboEl.textContent = '';
+
+      const total = state.queue.length;
+      const pct = Math.round((state.correct / total) * 100);
+      let stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
+      let xpInfo = '';
+
+      if (state.mode === 'full') {
+        const res = DeutschStorage.recordMissionResult(MISSION_ID, state.correct, total);
+        stars = res.stars;
+        xpInfo = `+${res.earnedXp} XP`;
+      } else {
+        xpInfo = state.mistakes.length === 0 ? 'Ripasso perfetto!' : 'Ottimo allenamento!';
+      }
+
+      if (stars >= 2 || state.mistakes.length === 0) {
+        DeutschStorage.playTone('win');
+      }
+
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      const headline = pct === 100
+        ? 'Documentario da Oscar! 100% perfetto!'
+        : pct >= 80
+          ? 'Ottima regia! Quasi pronto per la TV!'
+          : pct >= 60
+            ? 'Buon montaggio! Rigioca le scene sbagliate.'
+            : 'Buona prima prova! Rigioca subito gli errori.';
+
+      const mistakesHtml = state.mistakes.length > 0
+        ? `
+          <div style="text-align:left; margin-top:20px;">
+            <div class="section-title" style="margin-top:0;">Scene da ricordare (${state.mistakes.length})</div>
+            <div class="review-list">
+              ${state.mistakes.map(m => `
+                <div class="review-item">
+                  <div class="rev-sent">${escapeHtml(m.before)}<span style="color:var(--success); text-decoration:underline;">${escapeHtml(m.answer)}</span>${escapeHtml(m.after)}</div>
+                  <div class="rev-rule">${escapeHtml(m.rule)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `
+        : `<p style="color:var(--success); font-weight:700; margin:16px 0 24px;">🏆 Nessun errore in questa ripresa!</p>`;
+
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">${pct === 100 ? '🏆' : pct >= 70 ? '🎬' : '🐱'}</div>
+          <h2 style="margin:0;">${headline}</h2>
+          <div class="stars-display" style="color:var(--accent);">${starStr}</div>
+
+          <div class="score-summary">
+            <div class="summary-box">
+              <div class="val">${state.correct}/${total}</div>
+              <div class="lbl">Corrette</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">${pct}%</div>
+              <div class="lbl">Precisione</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">${xpInfo}</div>
+              <div class="lbl">${state.mode === 'full' ? 'Guadagnati' : 'Modalità Ripasso'}</div>
+            </div>
+          </div>
+
+          ${mistakesHtml}
+
+          <div class="actions-row">
+            ${state.mistakes.length > 0 ? `<button class="btn btn-warning" id="retry-mistakes-btn" type="button">🔁 Rigioca solo gli errori (${state.mistakes.length})</button>` : ''}
+            <button class="btn btn-primary" id="replay-all-btn" type="button">↺ Rigioca tutta la missione</button>
+            <a class="btn btn-secondary" href="../index.html">← Torna all'indice</a>
+          </div>
+        </section>
+      `;
+
+      const retryBtn = document.getElementById('retry-mistakes-btn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => startMission('review', state.mistakes));
+      }
+      document.getElementById('replay-all-btn').addEventListener('click', () => startMission('full'));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    renderStartScreen();
+  </script>
+</body>
+</html>
