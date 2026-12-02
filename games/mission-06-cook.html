@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Mission 6: Captain Cook — Deutsch Quest</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="game-nav">
+      <a class="btn btn-secondary btn-sm" href="../index.html">← Indice</a>
+      <div class="progress-wrap" aria-label="Progresso missione">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="combo-badge" id="combo-badge"></span>
+      <button class="sound-btn" id="sound-btn" type="button" title="Attiva/disattiva suoni" aria-label="Audio">🔊</button>
+    </nav>
+
+    <main id="app"></main>
+  </div>
+
+  <script src="../assets/storage.js"></script>
+  <script>
+    const MISSION_ID = 'mission-06';
+
+    const ROUNDS = [
+      {
+        id: 1,
+        cssClass: 'r1',
+        emoji: '🧭',
+        badge: 'Round 1 / 3 • Calchi dell\'Erörterung',
+        title: 'Naviga senza Calchi!',
+        intro: 'Nei temi argomentativi (Erörterung) le frasi tradotte parola per parola dall\'italiano sono la trappola n° 1: «nel 1769», «durare troppo», doppie negazioni... Correggi la parte evidenziata!',
+        questions: [
+          {
+            id: 'm6r1q1',
+            type: 'suspect',
+            hint: 'In tedesco gli anni NON prendono mai «im» da soli!',
+            prompt: 'Sostituisci il calco di "nel 1769":',
+            before: 'Captain Cook landete aus Versehen ',
+            suspect: 'im 1769',
+            after: ' in Neuseeland.',
+            answer: '1769',
+            options: ['1769', 'im 1769', 'am 1769', 'in 1769'],
+            rule: 'Con gli anni in tedesco si usa solo il numero («1769») oppure «im Jahr 1769» — MAI «im 1769»!'
+          },
+          {
+            id: 'm6r1q2',
+            type: 'suspect',
+            hint: 'Durata di tempo ("troppo tempo")',
+            prompt: 'Sostituisci il calco di "durare troppo":',
+            before: 'Eine Reise mit dem Schiff könnte ',
+            suspect: 'zu viel',
+            after: ' dauern.',
+            answer: 'zu lange',
+            options: ['zu lange', 'zu viel', 'zu gross', 'zu sehr'],
+            rule: 'Con «dauern» (durare) in tedesco si dice sempre «zu lange dauern», non «zu viel dauern»!'
+          },
+          {
+            id: 'm6r1q3',
+            type: 'suspect',
+            hint: 'Attenzione alla doppia negazione («kaum» + «un-»)!',
+            prompt: 'Correggi la doppia negazione:',
+            before: 'Ein Leben ohne moderne Verkehrsmittel ist ',
+            suspect: 'kaum unvorstellbar',
+            after: '.',
+            answer: 'kaum vorstellbar',
+            options: ['kaum vorstellbar', 'kaum unvorstellbar', 'nicht unvorstellbar', 'ohne vorstellbar'],
+            rule: '«kaum» significa già "difficilmente / quasi non": unito a «unvorstellbar» crea una doppia negazione! Si dice «kaum vorstellbar» (o semplicemente «unvorstellbar»).'
+          },
+          {
+            id: 'm6r1q4',
+            type: 'suspect',
+            hint: 'aiutare a fare qualcosa: «beim + sostantivo»',
+            prompt: 'Correggi il calco di "ci aiutano per respirare":',
+            before: 'Grosse Bäume helfen uns ',
+            suspect: 'um zu Atmen',
+            after: '.',
+            answer: 'beim Atmen',
+            options: ['beim Atmen', 'um zu Atmen', 'für atmen', 'zu beim Atmen'],
+            rule: 'Con «helfen» non si usa «um zu»! Si dice «beim Atmen helfen» (con Atmen maiuscolo perché sostantivato dopo beim) oppure «helfen zu atmen».'
+          },
+          {
+            id: 'm6r1q5',
+            type: 'suspect',
+            hint: 'Che genere è «das Segelschiff»?',
+            prompt: 'Correggi il pronome riferito a «das Segelschiff»:',
+            before: 'Ein Segelschiff verschmutzt die Welt nicht, denn ',
+            suspect: 'sie',
+            after: ' bewegt sich nur mit dem Wind.',
+            answer: 'es',
+            options: ['es', 'sie', 'er', 'ihm'],
+            rule: '«das Segelschiff» è neutro → il pronome personale che lo sostituisce è sempre «es»!'
+          },
+          {
+            id: 'm6r1q6',
+            type: 'suspect',
+            hint: 'fare resistenza CONTRO qualcosa',
+            prompt: 'Scegli la preposizione corretta:',
+            before: 'Viele Menschen leisten Widerstand ',
+            suspect: 'auf',
+            after: ' unfaire Regeln.',
+            answer: 'gegen',
+            options: ['gegen', 'auf', 'an', 'bei'],
+            rule: 'Si dice sempre «Widerstand gegen etwas leisten» (fare resistenza contro qualcosa).'
+          }
+        ]
+      },
+      {
+        id: 2,
+        cssClass: 'r2',
+        emoji: '⚓',
+        badge: 'Round 2 / 3 • Preposizioni al Bersaglio',
+        title: 'von, mit, an & über',
+        intro: 'Ricorda le preposizioni fisse: «von» e «mit» vogliono SEMPRE il Dativ (quindi al plurale: «diesen», «vielen»!), mentre «denken an» vuole l\'Akkusativ!',
+        questions: [
+          {
+            id: 'm6r2q1',
+            type: 'blank',
+            hint: 'von + Dativ Plurale!',
+            prompt: 'Completa con la forma corretta di «diese»:',
+            before: 'Viele von ',
+            after: ' Verkehrsmitteln haben Vor- und Nachteile.',
+            answer: 'diesen',
+            options: ['diesen', 'diese', 'dieser', 'diesem'],
+            rule: '«von» regge sempre il Dativ! Al plurale il Dativ di «diese» è «diesen» → «viele von diesen».'
+          },
+          {
+            id: 'm6r2q2',
+            type: 'blank',
+            hint: 'von + Dativ Plurale!',
+            prompt: 'Completa con la desinenza corretta:',
+            before: 'Der Smog verursacht das Aussterben von ',
+            after: ' Zugvögeln.',
+            answer: 'vielen',
+            options: ['vielen', 'viele', 'vieler', 'vielem'],
+            rule: 'Dopo «von» (Dativ), «viele» diventa sempre «vielen» → «von vielen Zugvögeln».'
+          },
+          {
+            id: 'm6r2q3',
+            type: 'blank',
+            hint: 'von + Dativ Plurale!',
+            prompt: 'Completa la frase sulle api:',
+            before: 'Bienen sind extrem wichtig für das Wachstum von ',
+            after: ' Pflanzen.',
+            answer: 'vielen',
+            options: ['vielen', 'viele', 'vieles', 'viel'],
+            rule: 'Stessa regola d\'oro: «von» + Dativ plurale → «von vielen Pflanzen»!'
+          },
+          {
+            id: 'm6r2q4',
+            type: 'blank',
+            hint: 'denken an + Akkusativ + n-Deklination (der Mensch)!',
+            prompt: 'Completa la frase:',
+            before: 'Denkt nun an ',
+            after: ', den ihr wirklich liebt.',
+            answer: 'einen Menschen',
+            options: ['einen Menschen', 'einem Mensch', 'einen Mensch', 'einem Menschen'],
+            rule: '«denken an» regge l\'Akkusativ, e «der Mensch» fa parte della n-Deklination → «an einen Menschen»!'
+          },
+          {
+            id: 'm6r2q5',
+            type: 'blank',
+            hint: 'Movimento sopra il mare (WOHIN?) → Akkusativ (das Meer)',
+            prompt: 'Scegli l\'articolo corretto:',
+            before: 'Mit dem Flugzeug fliegt man blitzschnell über ',
+            after: ' grosse Meer.',
+            answer: 'das',
+            options: ['das', 'dem', 'den', 'der'],
+            rule: 'Volare sopra il mare è movimento (WOHIN?) → «über» + Akkusativ: «über das grosse Meer».'
+          }
+        ]
+      },
+      {
+        id: 3,
+        cssClass: 'r3',
+        emoji: '⛵',
+        badge: 'Round 3 / 3 • Satzbau da Esperto',
+        title: 'Frasi Argomentative con «dass»',
+        intro: 'Anche nelle frasi lunghe di un\'Erörterung vale la stessa regola: dopo «dass», il verbo coniugato naviga SEMPRE fino all\'ultimo posto! Tocca i blocchi nell\'ordine giusto.',
+        questions: [
+          {
+            id: 'm6r3q1',
+            type: 'builder',
+            hint: '«dass» manda «gab» in fondo alla frase!',
+            prompt: 'Costruisci la subordinata:',
+            prefix: 'Ich stimme zu,',
+            tiles: ['dass', 'es', 'früher', 'weniger Smog', 'gab.'],
+            accepted: [
+              'dass es früher weniger Smog gab.',
+              'dass es weniger Smog früher gab.'
+            ],
+            canonical: 'dass es früher weniger Smog gab.',
+            rule: 'Dopo «dass», il verbo «gab» deve stare all\'ultimo posto (mai «dass früher gab es...»)!'
+          },
+          {
+            id: 'm6r3q2',
+            type: 'builder',
+            hint: '«dass» manda «helfen» alla fine!',
+            prompt: 'Riordina i blocchi:',
+            prefix: 'Es ist erwähnenswert,',
+            tiles: ['dass', 'auch Tiere', 'uns', 'beim Leben', 'helfen.'],
+            accepted: ['dass auch Tiere uns beim Leben helfen.'],
+            rule: 'In una subordinata con «dass», il verbo «helfen» va alla fine: «...uns beim Leben helfen».'
+          },
+          {
+            id: 'm6r3q3',
+            type: 'builder',
+            hint: 'Soggetto + complemento + aggettivo + «sind» in fondo',
+            prompt: 'Costruisci la frase sullo studio scientifico:',
+            prefix: 'Eine Studie zeigt,',
+            tiles: ['dass', 'Bienen', 'für viele Pflanzen', 'wichtig', 'sind.'],
+            accepted: ['dass Bienen für viele Pflanzen wichtig sind.'],
+            rule: '«sind» chiude la frase dopo «wichtig»: «dass Bienen für viele Pflanzen wichtig sind».'
+          },
+          {
+            id: 'm6r3q4',
+            type: 'builder',
+            hint: 'Infinito «verbrennen» + modale «müssen» all\'ultimo posto!',
+            prompt: 'Costruisci l\'argomento critico sulle navi:',
+            prefix: 'Kritisch ist,',
+            tiles: ['dass', 'heutige Schiffe', 'viel Erdöl', 'verbrennen', 'müssen.'],
+            accepted: ['dass heutige Schiffe viel Erdöl verbrennen müssen.'],
+            rule: 'Con un verbo modale dopo «dass», l\'ordine finale è sempre: infinito + modale coniugato («verbrennen müssen»).'
+          },
+          {
+            id: 'm6r3q5',
+            type: 'builder',
+            hint: 'Conclusione dell\'Erörterung: «sind» in fondo!',
+            prompt: 'Costruisci la frase conclusiva:',
+            prefix: 'Insgesamt meine ich,',
+            tiles: ['dass', 'manche Flüge', 'wirklich', 'verzichtbar', 'sind.'],
+            accepted: ['dass manche Flüge wirklich verzichtbar sind.'],
+            rule: 'Ottima frase conclusiva da Erörterung: «dass manche Flüge wirklich verzichtbar sind»!'
+          }
+        ]
+      }
+    ];
+
+    const ALL_QUESTIONS = ROUNDS.flatMap(r =>
+      r.questions.map(q => ({ ...q, roundId: r.id, roundBadge: r.badge, roundCss: r.cssClass }))
+    );
+
+    const state = {
+      mode: 'full',
+      queue: [],
+      index: 0,
+      correct: 0,
+      combo: 0,
+      mistakes: [],
+      answered: false,
+      lastShownRound: null,
+      shuffledTiles: [],
+      placedIndices: []
+    };
+
+    const appEl = document.getElementById('app');
+    const progressEl = document.getElementById('progress-fill');
+    const comboEl = document.getElementById('combo-badge');
+    const soundBtn = document.getElementById('sound-btn');
+
+    function updateSoundIcon() {
+      soundBtn.textContent = DeutschStorage.isSoundEnabled() ? '🔊' : '🔇';
+    }
+    updateSoundIcon();
+    soundBtn.addEventListener('click', () => {
+      DeutschStorage.toggleSound();
+      updateSoundIcon();
+    });
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function shuffleDifferent(tiles, accepted) {
+      let attempt = shuffle(tiles);
+      let tries = 0;
+      while (accepted.includes(attempt.join(' ')) && tries < 10) {
+        attempt = shuffle(tiles);
+        tries++;
+      }
+      return attempt;
+    }
+
+    function updateProgress() {
+      const total = state.queue.length || 1;
+      const pct = Math.round((state.index / total) * 100);
+      progressEl.style.width = `${pct}%`;
+      comboEl.textContent = state.combo >= 2 ? `🔥 x${state.combo}` : '';
+    }
+
+    function renderStartScreen() {
+      progressEl.style.width = '0%';
+      comboEl.textContent = '';
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">⛵</div>
+          <span class="mission-badge">Mission 6 • 3 Round • ~7 minuti</span>
+          <h1 style="margin: 12px 0 8px; font-size: 1.6rem;">Captain Cook — Erörterung Pro</h1>
+          <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 22px;">
+            16 sfide ispirate al tema <em>«Die Verkehrsmittel»</em>: elimina i <strong>calchi dall'italiano</strong>, domina <strong>von / mit / an / über</strong> e costruisci <strong>subordinate da esperto</strong>!
+          </p>
+          <div class="score-summary">
+            <div class="summary-box">
+              <div class="val">3</div>
+              <div class="lbl">Round</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">16</div>
+              <div class="lbl">Sfide</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">★★★</div>
+              <div class="lbl">Obiettivo</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="start-btn" type="button">Salpa l'ancora →</button>
+        </section>
+      `;
+      document.getElementById('start-btn').addEventListener('click', () => startMission('full'));
+    }
+
+    function startMission(mode, customQueue) {
+      state.mode = mode;
+      state.queue = customQueue ? [...customQueue] : [...ALL_QUESTIONS];
+      state.index = 0;
+      state.correct = 0;
+      state.combo = 0;
+      state.mistakes = [];
+      state.answered = false;
+      state.lastShownRound = null;
+      nextStep();
+    }
+
+    function nextStep() {
+      if (state.index >= state.queue.length) {
+        renderSummary();
+        return;
+      }
+
+      const q = state.queue[state.index];
+      if (state.mode === 'full' && state.lastShownRound !== q.roundId) {
+        state.lastShownRound = q.roundId;
+        const roundInfo = ROUNDS.find(r => r.id === q.roundId);
+        renderRoundIntro(roundInfo);
+        return;
+      }
+
+      if (q.type === 'builder') {
+        renderBuilderQuestion(q);
+      } else {
+        renderChoiceQuestion(q);
+      }
+    }
+
+    function renderRoundIntro(round) {
+      updateProgress();
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">${round.emoji}</div>
+          <div class="round-banner ${round.cssClass}">${round.badge}</div>
+          <h2 style="margin: 8px 0 10px; font-size: 1.5rem;">${round.title}</h2>
+          <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 24px;">
+            ${round.intro}
+          </p>
+          <button class="btn btn-primary" id="go-round-btn" type="button">Via al Round ${round.id} →</button>
+        </section>
+      `;
+      document.getElementById('go-round-btn').addEventListener('click', () => {
+        const q = state.queue[state.index];
+        if (q.type === 'builder') renderBuilderQuestion(q);
+        else renderChoiceQuestion(q);
+      });
+    }
+
+    /* ---------------- CHOICE QUESTION (Round 1 & 2) ---------------- */
+    function renderChoiceQuestion(q) {
+      state.answered = false;
+      updateProgress();
+
+      const options = shuffle(q.options);
+      const qNumber = state.index + 1;
+      const total = state.queue.length;
+      const roundLabel = state.mode === 'review' ? '🔁 Ripasso Errori' : q.roundBadge;
+
+      const sentenceHTML = q.type === 'suspect'
+        ? `${escapeHtml(q.before)}<span class="suspect" id="target-slot">${escapeHtml(q.suspect)}</span>${escapeHtml(q.after)}`
+        : `${escapeHtml(q.before)}<span class="blank" id="target-slot">___</span>${escapeHtml(q.after)}`;
+
+      appEl.innerHTML = `
+        <section class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="round-banner ${q.roundCss}" style="margin-bottom:0;">${roundLabel}</span>
+            <span style="color:var(--text-muted); font-size:0.88rem; font-weight:700;">Sfida ${qNumber} / ${total}</span>
+          </div>
+
+          <div style="margin-top:16px;">
+            ${q.hint ? `<div class="hint-chip">💡 ${escapeHtml(q.hint)}</div>` : ''}
+            <p class="question-prompt">${escapeHtml(q.prompt)}</p>
+            <div class="sentence-box">${sentenceHTML}</div>
+          </div>
+
+          <div class="options-grid">
+            ${options.map(opt => `<button class="option-btn" type="button" data-val="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`).join('')}
+          </div>
+
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <p class="feedback-text" id="feedback-text"></p>
+            <div class="next-row">
+              <button class="btn btn-primary btn-sm" id="next-btn" type="button">Avanti →</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleChoiceAnswer(q, btn));
+      });
+    }
+
+    function handleChoiceAnswer(q, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const chosen = clickedBtn.getAttribute('data-val');
+      const isCorrect = chosen === q.answer;
+
+      document.querySelectorAll('.option-btn').forEach(b => {
+        b.disabled = true;
+        if (b.getAttribute('data-val') === q.answer) {
+          b.classList.add('correct');
+        }
+      });
+
+      const slot = document.getElementById('target-slot');
+      const fbBox = document.getElementById('feedback-box');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbText = document.getElementById('feedback-text');
+
+      if (isCorrect) {
+        state.correct++;
+        state.combo++;
+        DeutschStorage.playTone('ok');
+
+        slot.textContent = q.answer;
+        slot.className = 'blank filled-ok';
+
+        fbBox.classList.add('show', 'ok');
+        fbTitle.textContent = state.combo >= 3 ? `✅ Rotta perfetta! Combo x${state.combo}!` : '✅ Rotta corretta!';
+        fbText.textContent = q.rule;
+      } else {
+        state.combo = 0;
+        state.mistakes.push(q);
+        clickedBtn.classList.add('wrong');
+        DeutschStorage.playTone('err');
+
+        slot.textContent = q.answer;
+        slot.className = 'blank filled-err';
+
+        fbBox.classList.add('show', 'err');
+        fbTitle.textContent = `❌ Quasi! La forma giusta è «${q.answer}»`;
+        fbText.textContent = q.rule;
+      }
+
+      comboEl.textContent = state.combo >= 2 ? `🔥 x${state.combo}` : '';
+
+      document.getElementById('next-btn').addEventListener('click', () => {
+        state.index++;
+        nextStep();
+      });
+    }
+
+    /* ---------------- BUILDER QUESTION (Round 3) ---------------- */
+    function renderBuilderQuestion(q) {
+      state.answered = false;
+      state.shuffledTiles = shuffleDifferent(q.tiles, q.accepted);
+      state.placedIndices = [];
+      updateProgress();
+
+      const qNumber = state.index + 1;
+      const total = state.queue.length;
+      const roundLabel = state.mode === 'review' ? '🔁 Ripasso Errori' : q.roundBadge;
+
+      appEl.innerHTML = `
+        <section class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="round-banner ${q.roundCss}" style="margin-bottom:0;">${roundLabel}</span>
+            <span style="color:var(--text-muted); font-size:0.88rem; font-weight:700;">Sfida ${qNumber} / ${total}</span>
+          </div>
+
+          <div style="margin-top:16px;">
+            ${q.hint ? `<div class="hint-chip">💡 ${escapeHtml(q.hint)}</div>` : ''}
+            <p class="question-prompt">${escapeHtml(q.prompt)}</p>
+            ${q.prefix ? `<div class="prefix-box">${escapeHtml(q.prefix)} …</div>` : ''}
+          </div>
+
+          <div class="builder-zone" id="builder-zone" aria-live="polite"></div>
+          <div class="tile-bank" id="tile-bank"></div>
+
+          <div class="builder-controls" id="builder-controls">
+            <button class="btn btn-secondary btn-sm" id="clear-btn" type="button">↺ Cancella</button>
+            <button class="btn btn-primary" id="check-btn" type="button" disabled>Controlla!</button>
+          </div>
+
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <p class="feedback-text" id="feedback-text"></p>
+            <div class="next-row">
+              <button class="btn btn-primary btn-sm" id="next-btn" type="button">Avanti →</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        if (state.answered) return;
+        state.placedIndices = [];
+        syncBuilderUI(q);
+      });
+
+      document.getElementById('check-btn').addEventListener('click', () => checkBuilderAnswer(q));
+
+      syncBuilderUI(q);
+    }
+
+    function syncBuilderUI(q) {
+      const zone = document.getElementById('builder-zone');
+      const bank = document.getElementById('tile-bank');
+      const checkBtn = document.getElementById('check-btn');
+      const clearBtn = document.getElementById('clear-btn');
+
+      zone.classList.toggle('has-tiles', state.placedIndices.length > 0 && !state.answered);
+
+      if (state.placedIndices.length === 0) {
+        zone.innerHTML = `<span class="builder-placeholder">Tocca i blocchi qui sotto nell'ordine corretto…</span>`;
+      } else {
+        zone.innerHTML = state.placedIndices.map((tileIdx, pos) => `
+          <button class="word-tile placed" type="button" data-pos="${pos}" ${state.answered ? 'disabled' : ''}>
+            ${escapeHtml(state.shuffledTiles[tileIdx])}
+          </button>
+        `).join('');
+
+        if (!state.answered) {
+          zone.querySelectorAll('.word-tile').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const pos = Number(btn.getAttribute('data-pos'));
+              state.placedIndices.splice(pos, 1);
+              syncBuilderUI(q);
+            });
+          });
+        }
+      }
+
+      bank.innerHTML = state.shuffledTiles.map((word, idx) => {
+        const isUsed = state.placedIndices.includes(idx);
+        return `
+          <button class="word-tile ${isUsed ? 'used' : ''}" type="button" data-idx="${idx}" ${isUsed || state.answered ? 'disabled' : ''}>
+            ${escapeHtml(word)}
+          </button>
+        `;
+      }).join('');
+
+      if (!state.answered) {
+        bank.querySelectorAll('.word-tile:not(.used)').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-idx'));
+            state.placedIndices.push(idx);
+            syncBuilderUI(q);
+          });
+        });
+      }
+
+      const allPlaced = state.placedIndices.length === state.shuffledTiles.length;
+      checkBtn.disabled = !allPlaced || state.answered;
+      clearBtn.disabled = state.placedIndices.length === 0 || state.answered;
+    }
+
+    function checkBuilderAnswer(q) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const builtSentence = state.placedIndices.map(i => state.shuffledTiles[i]).join(' ');
+      const isCorrect = q.accepted.includes(builtSentence);
+      const bestTarget = q.canonical || q.accepted[0];
+
+      syncBuilderUI(q);
+      document.getElementById('builder-controls').style.display = 'none';
+
+      const zone = document.getElementById('builder-zone');
+      const fbBox = document.getElementById('feedback-box');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbText = document.getElementById('feedback-text');
+
+      if (isCorrect) {
+        state.correct++;
+        state.combo++;
+        DeutschStorage.playTone('ok');
+        zone.classList.add('ok');
+        fbBox.classList.add('show', 'ok');
+        fbTitle.textContent = state.combo >= 3 ? `✅ Terra in vista! Combo x${state.combo}!` : '✅ Subordinata perfetta!';
+        fbText.textContent = q.rule;
+      } else {
+        state.combo = 0;
+        state.mistakes.push(q);
+        DeutschStorage.playTone('err');
+        zone.classList.add('err');
+        fbBox.classList.add('show', 'err');
+        const fullCorrect = q.prefix ? `${q.prefix} ${bestTarget}` : bestTarget;
+        fbTitle.textContent = `❌ Ordine corretto: «${fullCorrect}»`;
+        fbText.textContent = q.rule;
+      }
+
+      comboEl.textContent = state.combo >= 2 ? `🔥 x${state.combo}` : '';
+
+      document.getElementById('next-btn').addEventListener('click', () => {
+        state.index++;
+        nextStep();
+      });
+    }
+
+    /* ---------------- SUMMARY ---------------- */
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      comboEl.textContent = '';
+
+      const total = state.queue.length;
+      const pct = Math.round((state.correct / total) * 100);
+      let stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
+      let xpInfo = '';
+
+      if (state.mode === 'full') {
+        const res = DeutschStorage.recordMissionResult(MISSION_ID, state.correct, total);
+        stars = res.stars;
+        xpInfo = `+${res.earnedXp} XP`;
+      } else {
+        xpInfo = state.mistakes.length === 0 ? 'Ripasso perfetto!' : 'Ottimo allenamento!';
+      }
+
+      if (stars >= 2 || state.mistakes.length === 0) {
+        DeutschStorage.playTone('win');
+      }
+
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      const headline = pct === 100
+        ? 'Capitano imbattibile! 100%!'
+        : pct >= 80
+          ? 'Grande traversata! Erörterung da esperto!'
+          : pct >= 60
+            ? 'Buona rotta! Rigioca gli errori per fissarli.'
+            : 'Buon allenamento! Riprova subito gli errori.';
+
+      const mistakesHtml = state.mistakes.length > 0
+        ? `
+          <div style="text-align:left; margin-top:20px;">
+            <div class="section-title" style="margin-top:0;">Diario di bordo — Errori (${state.mistakes.length})</div>
+            <div class="review-list">
+              ${state.mistakes.map(m => {
+                const sent = m.type === 'builder'
+                  ? `<span style="color:var(--success);">${escapeHtml(m.prefix ? `${m.prefix} ${m.canonical || m.accepted[0]}` : (m.canonical || m.accepted[0]))}</span>`
+                  : `${escapeHtml(m.before)}<span style="color:var(--success); text-decoration:underline;">${escapeHtml(m.answer)}</span>${escapeHtml(m.after)}`;
+                return `
+                  <div class="review-item">
+                    <div class="rev-sent">${sent}</div>
+                    <div class="rev-rule">${escapeHtml(m.rule)}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `
+        : `<p style="color:var(--success); font-weight:700; margin:16px 0 24px;">🏆 Nessun errore in tutta la spedizione!</p>`;
+
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">${pct === 100 ? '🏆' : pct >= 70 ? '⛵' : '🧭'}</div>
+          <h2 style="margin:0;">${headline}</h2>
+          <div class="stars-display" style="color:var(--accent);">${starStr}</div>
+
+          <div class="score-summary">
+            <div class="summary-box">
+              <div class="val">${state.correct}/${total}</div>
+              <div class="lbl">Corrette</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">${pct}%</div>
+              <div class="lbl">Precisione</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">${xpInfo}</div>
+              <div class="lbl">${state.mode === 'full' ? 'Guadagnati' : 'Modalità Ripasso'}</div>
+            </div>
+          </div>
+
+          ${mistakesHtml}
+
+          <div class="actions-row">
+            ${state.mistakes.length > 0 ? `<button class="btn btn-warning" id="retry-mistakes-btn" type="button">🔁 Rigioca solo gli errori (${state.mistakes.length})</button>` : ''}
+            <button class="btn btn-primary" id="replay-all-btn" type="button">↺ Rigioca tutta la missione</button>
+            <a class="btn btn-secondary" href="../index.html">← Torna all'indice</a>
+          </div>
+        </section>
+      `;
+
+      const retryBtn = document.getElementById('retry-mistakes-btn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => startMission('review', state.mistakes));
+      }
+      document.getElementById('replay-all-btn').addEventListener('click', () => startMission('full'));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    renderStartScreen();
+  </script>
+</body>
+</html>

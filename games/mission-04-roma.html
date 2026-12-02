@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Mission 4: Arena di Roma — Deutsch Quest</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <style>
+    .genus-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .genus-btn {
+      min-height: 70px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: #162033;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .genus-btn.g-der:hover:not(:disabled) { border-color: #38bdf8; background: rgba(56, 189, 248, 0.15); }
+    .genus-btn.g-die:hover:not(:disabled) { border-color: #f472b6; background: rgba(244, 114, 182, 0.15); }
+    .genus-btn.g-das:hover:not(:disabled) { border-color: #4ade80; background: rgba(74, 222, 128, 0.15); }
+    .genus-btn.correct { border-color: var(--success); background: var(--success-bg); color: #86efac; }
+    .genus-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: #fca5a5; }
+    .genus-btn:disabled { cursor: default; }
+
+    .shift-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .shift-btn {
+      min-height: 74px;
+      padding: 14px;
+      font-size: 1.22rem;
+      font-weight: 800;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: #162033;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .shift-btn:hover:not(:disabled) { border-color: var(--accent); background: #1e2d47; }
+    .shift-btn.correct { border-color: var(--success); background: var(--success-bg); color: #86efac; }
+    .shift-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: #fca5a5; }
+    .shift-btn:disabled { cursor: default; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="game-nav">
+      <a class="btn btn-secondary btn-sm" href="../index.html">← Indice</a>
+      <div class="progress-wrap" aria-label="Progresso missione">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="combo-badge" id="combo-badge"></span>
+      <button class="sound-btn" id="sound-btn" type="button" title="Attiva/disattiva suoni" aria-label="Audio">🔊</button>
+    </nav>
+
+    <main id="app"></main>
+  </div>
+
+  <script src="../assets/storage.js"></script>
+  <script>
+    const MISSION_ID = 'mission-04';
+
+    const ROUNDS = [
+      {
+        id: 1,
+        cssClass: 'r1',
+        emoji: '🛡️',
+        badge: 'Round 1 / 3 • Scudo del Genere (der / die / das)',
+        title: 'der, die o das?',
+        intro: 'Nell\'arena del Colosseo non basta la spada: serve lo scudo dell\'articolo giusto! Attenzione soprattutto a «der Löwe» (è maschile, anche se finisce in -e!) e «das Schwert».',
+        questions: [
+          {
+            id: 'm4r1q1',
+            type: 'genus',
+            hint: 'Attenzione: finisce in -e, ma è un animale maschile!',
+            prompt: 'Scegli l\'articolo giusto per «Löwe»:',
+            before: 'Plötzlich sprang ',
+            after: ' mächtige Löwe auf mich zu!',
+            answer: 'der',
+            options: ['der', 'die', 'das'],
+            rule: '«der Löwe» è MASCHILE (n-Deklination: einen Löwen, er brüllte) — mai "die Löwe"!'
+          },
+          {
+            id: 'm4r1q2',
+            type: 'genus',
+            hint: 'Arma del gladiatore: «Schwert»',
+            prompt: 'Scegli l\'articolo giusto per «Schwert»:',
+            before: 'In meiner Hand hielt ich nur ',
+            after: ' schwere Schwert.',
+            answer: 'das',
+            options: ['der', 'die', 'das'],
+            rule: '«das Schwert» è NEUTRO → «ein Schwert / das Schwert» (non "einen Schwert").'
+          },
+          {
+            id: 'm4r1q3',
+            type: 'genus',
+            hint: 'Parola composta: conta sempre l\'ultima parola («Schiff»)!',
+            prompt: 'Scegli l\'articolo giusto per «Segelschiff»:',
+            before: 'Im Hafen lag ',
+            after: ' alte Segelschiff vor Anker.',
+            answer: 'das',
+            options: ['der', 'die', 'das'],
+            rule: '«das Schiff» è neutro → anche «das Segelschiff» è neutro («mit einem Segelschiff», pronome «es»)!'
+          },
+          {
+            id: 'm4r1q4',
+            type: 'genus',
+            hint: '«Rauch» (il fumo)',
+            prompt: 'Scegli l\'articolo giusto per «Rauch»:',
+            before: 'Über der Arena stieg ',
+            after: ' dunkle Rauch in den Himmel.',
+            answer: 'der',
+            options: ['der', 'die', 'das'],
+            rule: '«der Rauch» è MASCHILE → «giftiger Rauch», non "giftiges Rauch".'
+          },
+          {
+            id: 'm4r1q5',
+            type: 'genus',
+            hint: '«Prozess» (il processo)',
+            prompt: 'Scegli l\'articolo giusto per «Prozess»:',
+            before: 'In der Natur ist ',
+            after: ' Prozess mit den Pollen lebenswichtig.',
+            answer: 'der',
+            options: ['der', 'die', 'das'],
+            rule: '«der Prozess» è MASCHILE (non "das Prozess").'
+          },
+          {
+            id: 'm4r1q6',
+            type: 'genus',
+            hint: '«Unheil» (la sventura / il male)',
+            prompt: 'Scegli l\'articolo giusto per «Unheil»:',
+            before: 'Der mutige Held besiegte endlich ',
+            after: ' grosse Unheil.',
+            answer: 'das',
+            options: ['der', 'die', 'das'],
+            rule: '«das Unheil» è NEUTRO → all\'Akkusativ resta «das Unheil».'
+          }
+        ]
+      },
+      {
+        id: 2,
+        cssClass: 'r2',
+        emoji: '⇧',
+        badge: 'Round 2 / 3 • Tasto SHIFT!',
+        title: 'Maiuscola o Minuscola?',
+        intro: 'Sfida lampo sul tasto SHIFT! Sostantivi e parole sostantivate dopo «das» vogliono la MAIUSCOLA; aggettivi, avverbi e verbi all\'infinito vogliono la MINUSCOLA.',
+        questions: [
+          {
+            id: 'm4r2q1',
+            type: 'shift',
+            hint: 'Aggettivo ("morto") vs sostantivo ("la morte")',
+            prompt: 'Scegli la forma corretta:',
+            before: 'Nach dem Schlangenbiss dachte ich: «Ich bin doch schon ',
+            after: '!»',
+            answer: 'tot',
+            options: ['tot', 'Tod'],
+            rule: '«tot» (con la t, minuscolo) è l\'aggettivo "morto". «der Tod» (con la d, maiuscolo) è il sostantivo "la morte".'
+          },
+          {
+            id: 'm4r2q2',
+            type: 'shift',
+            hint: 'Dopo «das» l\'aggettivo diventa sostantivo!',
+            prompt: 'Maiuscola o minuscola?',
+            before: 'Das ',
+            after: ' klingt vielleicht komisch und krass, aber es ist wahr.',
+            answer: 'Ganze',
+            options: ['Ganze', 'ganze'],
+            rule: 'Dopo «das» (o «alles / etwas»), gli aggettivi diventano sostantivi → «das Ganze» con la MAIUSCOLA!'
+          },
+          {
+            id: 'm4r2q3',
+            type: 'shift',
+            hint: 'Avverbio: descrive COME gridò',
+            prompt: 'Maiuscola o minuscola?',
+            before: 'Ich hob den Kopf zum Himmel und schrie ganz ',
+            after: '!',
+            answer: 'laut',
+            options: ['laut', 'Laut'],
+            rule: '«laut» qui è un avverbio ("ad alta voce") → sempre MINUSCOLO!'
+          },
+          {
+            id: 'm4r2q4',
+            type: 'shift',
+            hint: 'Sostantivo: «die Minute / die Minuten»',
+            prompt: 'Maiuscola o minuscola?',
+            before: 'Mein Tag war fast vorbei, nur noch zwei ',
+            after: ' bis Mitternacht.',
+            answer: 'Minuten',
+            options: ['Minuten', 'minuten'],
+            rule: 'Tutti i sostantivi in tedesco (anche le unità di tempo come «Minuten», «Stunden», «Tage») vanno MAIUSCOLI!'
+          },
+          {
+            id: 'm4r2q5',
+            type: 'shift',
+            hint: 'Aggettivo comparativo ("più ecologico")',
+            prompt: 'Maiuscola o minuscola?',
+            before: 'Ein Zug ist viel ',
+            after: ' als ein grosses Flugzeug.',
+            answer: 'umweltfreundlicher',
+            options: ['umweltfreundlicher', 'Umweltfreundlicher'],
+            rule: 'Gli aggettivi (anche lunghi o al comparativo!) si scrivono sempre MINUSCOLI: «umweltfreundlicher».'
+          },
+          {
+            id: 'm4r2q6',
+            type: 'shift',
+            hint: 'Espressione con sostantivo: «der Dank»',
+            prompt: 'Maiuscola o minuscola?',
+            before: 'Vielen ',
+            after: ' für eure Aufmerksamkeit und eure Zeit!',
+            answer: 'Dank',
+            options: ['Dank', 'dank'],
+            rule: '«der Dank» è un sostantivo → «Vielen Dank» si scrive sempre con la D MAIUSCOLA! (Come «Beispiel», «Idee», «Botaniker».)'
+          }
+        ]
+      },
+      {
+        id: 3,
+        cssClass: 'r3',
+        emoji: '⚔️',
+        badge: 'Round 3 / 3 • Gladiatore dei Casi & Konjunktiv II',
+        title: 'L\'Ultima Sfida del Colosseo',
+        intro: 'Affronta le 6 trappole finali dal tema «Noch 24 Stunden»: riflessivi al Dativ, stato in luogo, soggetto «jemand» e il Konjunktiv II!',
+        questions: [
+          {
+            id: 'm4r3q1',
+            type: 'blank',
+            hint: 'sich (Dativ!) eine Frage stellen',
+            prompt: 'Scegli il pronome riflessivo corretto:',
+            before: 'Ich stelle ',
+            after: ' jetzt eine wirklich ernste Frage.',
+            answer: 'mir',
+            options: ['mir', 'mich', 'mein', 'ich'],
+            rule: 'Quando c\'è già un oggetto all\'Akkusativ («eine Frage»), il pronome riflessivo va al Dativ: «ich stelle mir eine Frage»!'
+          },
+          {
+            id: 'm4r3q2',
+            type: 'blank',
+            hint: 'gegen + Akkusativ maschile (der Gladiator)',
+            prompt: 'Completa la sfida del gladiatore:',
+            before: 'Der Löwe hatte keine Chance gegen ',
+            after: ' Gladiator.',
+            answer: 'einen mutigen',
+            options: ['einen mutigen', 'ein mutiger', 'einem mutigen', 'einen mutiger'],
+            rule: '«gegen» vuole sempre l\'Akkusativ! Con un nome maschile («der Gladiator») diventa «einen mutigen Gladiator».'
+          },
+          {
+            id: 'm4r3q3',
+            type: 'blank',
+            hint: 'WO? (stato in luogo: si trovava lì sopra)',
+            prompt: 'Scegli il caso corretto («der Turm»):',
+            before: 'Am Abend befand ich mich oben ',
+            after: ' in Rom.',
+            answer: 'auf einem Turm',
+            options: ['auf einem Turm', 'auf einen Turm', 'auf ein Turm', 'an einen Turm'],
+            rule: '«sich befinden» indica stato in luogo (WO?) → Dativ: «auf einem Turm».'
+          },
+          {
+            id: 'm4r3q4',
+            type: 'blank',
+            hint: 'CHI ascolta? È il soggetto (Nominativ)!',
+            prompt: 'Scegli il pronome giusto:',
+            before: 'Ich brüllte so laut wie möglich, damit mich ',
+            after: ' im Himmel hörte.',
+            answer: 'jemand',
+            options: ['jemand', 'jemandem', 'jemanden', 'jemandes'],
+            rule: '«mich» è già l\'oggetto; «jemand» è il soggetto che fa l\'azione di ascoltare → Nominativ: «jemand»!'
+          },
+          {
+            id: 'm4r3q5',
+            type: 'blank',
+            hint: 'Ipotesi irreale: Wenn ... könnte, ... (Konjunktiv II!)',
+            prompt: 'Completa la frase ipotetica:',
+            before: '«Wenn ich ein zweites Leben haben könnte, ',
+            after: ' ich ein Löwenbändiger!»',
+            answer: 'würde',
+            options: ['würde', 'werde', 'wird', 'war'],
+            rule: 'Nelle ipotesi con «Wenn ... könnte», anche la frase principale usa il Konjunktiv II: «würde ich ... werden» (o «wäre ich»)!'
+          },
+          {
+            id: 'm4r3q6',
+            type: 'blank',
+            hint: 'WOHIN? (movimento verso il cielo: der Himmel)',
+            prompt: 'Scegli preposizione e caso corretti:',
+            before: 'Nach 24 Stunden fahre ich vielleicht ',
+            after: ' Himmel.',
+            answer: 'in den',
+            options: ['in den', 'im', 'in dem', 'auf dem'],
+            rule: '«fahren» indica movimento verso una meta (WOHIN?) → Akkusativ: «in den Himmel» (non "im Himmel").'
+          }
+        ]
+      }
+    ];
+
+    const ALL_QUESTIONS = ROUNDS.flatMap(r =>
+      r.questions.map(q => ({ ...q, roundId: r.id, roundBadge: r.badge, roundCss: r.cssClass }))
+    );
+
+    const state = {
+      mode: 'full',
+      queue: [],
+      index: 0,
+      correct: 0,
+      combo: 0,
+      mistakes: [],
+      answered: false,
+      lastShownRound: null
+    };
+
+    const appEl = document.getElementById('app');
+    const progressEl = document.getElementById('progress-fill');
+    const comboEl = document.getElementById('combo-badge');
+    const soundBtn = document.getElementById('sound-btn');
+
+    function updateSoundIcon() {
+      soundBtn.textContent = DeutschStorage.isSoundEnabled() ? '🔊' : '🔇';
+    }
+    updateSoundIcon();
+    soundBtn.addEventListener('click', () => {
+      DeutschStorage.toggleSound();
+      updateSoundIcon();
+    });
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateProgress() {
+      const total = state.queue.length || 1;
+      const pct = Math.round((state.index / total) * 100);
+      progressEl.style.width = `${pct}%`;
+      comboEl.textContent = state.combo >= 2 ? `🔥 x${state.combo}` : '';
+    }
+
+    function renderStartScreen() {
+      progressEl.style.width = '0%';
+      comboEl.textContent = '';
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">🦁</div>
+          <span class="mission-badge">Mission 4 • 3 Round • ~7 minuti</span>
+          <h1 style="margin: 12px 0 8px; font-size: 1.6rem;">Arena di Roma</h1>
+          <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 22px;">
+            18 sfide ispirate al tema <em>«Noch 24 Stunden»</em>: <strong>der / die / das</strong>, la sfida lampo <strong>Maiuscola o Minuscola (SHIFT)</strong> e i casi del gladiatore!
+          </p>
+          <div class="score-summary">
+            <div class="summary-box">
+              <div class="val">3</div>
+              <div class="lbl">Round</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">18</div>
+              <div class="lbl">Sfide</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">★★★</div>
+              <div class="lbl">Obiettivo</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="start-btn" type="button">Entra nell'Arena →</button>
+        </section>
+      `;
+      document.getElementById('start-btn').addEventListener('click', () => startMission('full'));
+    }
+
+    function startMission(mode, customQueue) {
+      state.mode = mode;
+      state.queue = customQueue ? [...customQueue] : [...ALL_QUESTIONS];
+      state.index = 0;
+      state.correct = 0;
+      state.combo = 0;
+      state.mistakes = [];
+      state.answered = false;
+      state.lastShownRound = null;
+      nextStep();
+    }
+
+    function nextStep() {
+      if (state.index >= state.queue.length) {
+        renderSummary();
+        return;
+      }
+
+      const q = state.queue[state.index];
+      if (state.mode === 'full' && state.lastShownRound !== q.roundId) {
+        state.lastShownRound = q.roundId;
+        const roundInfo = ROUNDS.find(r => r.id === q.roundId);
+        renderRoundIntro(roundInfo);
+        return;
+      }
+
+      renderQuestion(q);
+    }
+
+    function renderRoundIntro(round) {
+      updateProgress();
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">${round.emoji}</div>
+          <div class="round-banner ${round.cssClass}">${round.badge}</div>
+          <h2 style="margin: 8px 0 10px; font-size: 1.5rem;">${round.title}</h2>
+          <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 24px;">
+            ${round.intro}
+          </p>
+          <button class="btn btn-primary" id="go-round-btn" type="button">Via al Round ${round.id} →</button>
+        </section>
+      `;
+      document.getElementById('go-round-btn').addEventListener('click', () => {
+        renderQuestion(state.queue[state.index]);
+      });
+    }
+
+    function renderQuestion(q) {
+      state.answered = false;
+      updateProgress();
+
+      const qNumber = state.index + 1;
+      const total = state.queue.length;
+      const roundLabel = state.mode === 'review' ? '🔁 Ripasso Errori' : q.roundBadge;
+      const sentenceHTML = `${escapeHtml(q.before)}<span class="blank" id="target-slot">___</span>${escapeHtml(q.after)}`;
+
+      let optionsHTML = '';
+      if (q.type === 'genus') {
+        optionsHTML = `
+          <div class="genus-grid">
+            ${q.options.map(opt => `<button class="genus-btn g-${opt}" type="button" data-val="${opt}">${opt}</button>`).join('')}
+          </div>
+        `;
+      } else if (q.type === 'shift') {
+        const opts = shuffle(q.options);
+        optionsHTML = `
+          <div class="shift-grid">
+            ${opts.map(opt => `<button class="shift-btn" type="button" data-val="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`).join('')}
+          </div>
+        `;
+      } else {
+        const opts = shuffle(q.options);
+        optionsHTML = `
+          <div class="options-grid">
+            ${opts.map(opt => `<button class="option-btn" type="button" data-val="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`).join('')}
+          </div>
+        `;
+      }
+
+      appEl.innerHTML = `
+        <section class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="round-banner ${q.roundCss}" style="margin-bottom:0;">${roundLabel}</span>
+            <span style="color:var(--text-muted); font-size:0.88rem; font-weight:700;">Sfida ${qNumber} / ${total}</span>
+          </div>
+
+          <div style="margin-top:16px;">
+            ${q.hint ? `<div class="hint-chip">💡 ${escapeHtml(q.hint)}</div>` : ''}
+            <p class="question-prompt">${escapeHtml(q.prompt)}</p>
+            <div class="sentence-box">${sentenceHTML}</div>
+          </div>
+
+          ${optionsHTML}
+
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <p class="feedback-text" id="feedback-text"></p>
+            <div class="next-row">
+              <button class="btn btn-primary btn-sm" id="next-btn" type="button">Avanti →</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.querySelectorAll('[data-val]').forEach(btn => {
+        btn.addEventListener('click', () => handleAnswer(q, btn));
+      });
+    }
+
+    function handleAnswer(q, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const chosen = clickedBtn.getAttribute('data-val');
+      const isCorrect = chosen === q.answer;
+
+      document.querySelectorAll('[data-val]').forEach(b => {
+        b.disabled = true;
+        if (b.getAttribute('data-val') === q.answer) {
+          b.classList.add('correct');
+        }
+      });
+
+      const slot = document.getElementById('target-slot');
+      const fbBox = document.getElementById('feedback-box');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbText = document.getElementById('feedback-text');
+
+      if (isCorrect) {
+        state.correct++;
+        state.combo++;
+        DeutschStorage.playTone('ok');
+
+        slot.textContent = q.answer;
+        slot.className = 'blank filled-ok';
+
+        fbBox.classList.add('show', 'ok');
+        fbTitle.textContent = state.combo >= 3 ? `✅ Colpo perfetto! Combo x${state.combo}!` : '✅ Esatto!';
+        fbText.textContent = q.rule;
+      } else {
+        state.combo = 0;
+        state.mistakes.push(q);
+        clickedBtn.classList.add('wrong');
+        DeutschStorage.playTone('err');
+
+        slot.textContent = q.answer;
+        slot.className = 'blank filled-err';
+
+        fbBox.classList.add('show', 'err');
+        fbTitle.textContent = `❌ Quasi! La forma giusta è «${q.answer}»`;
+        fbText.textContent = q.rule;
+      }
+
+      comboEl.textContent = state.combo >= 2 ? `🔥 x${state.combo}` : '';
+
+      document.getElementById('next-btn').addEventListener('click', () => {
+        state.index++;
+        nextStep();
+      });
+    }
+
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      comboEl.textContent = '';
+
+      const total = state.queue.length;
+      const pct = Math.round((state.correct / total) * 100);
+      let stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
+      let xpInfo = '';
+
+      if (state.mode === 'full') {
+        const res = DeutschStorage.recordMissionResult(MISSION_ID, state.correct, total);
+        stars = res.stars;
+        xpInfo = `+${res.earnedXp} XP`;
+      } else {
+        xpInfo = state.mistakes.length === 0 ? 'Ripasso perfetto!' : 'Ottimo allenamento!';
+      }
+
+      if (stars >= 2 || state.mistakes.length === 0) {
+        DeutschStorage.playTone('win');
+      }
+
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      const headline = pct === 100
+        ? 'Gladiatore imbattibile! 100%!'
+        : pct >= 80
+          ? 'Grande vittoria nell\'Arena!'
+          : pct >= 60
+            ? 'Buon duello! Rigioca gli errori per fissarli.'
+            : 'Buon riscaldamento! Riprova subito gli errori.';
+
+      const mistakesHtml = state.mistakes.length > 0
+        ? `
+          <div style="text-align:left; margin-top:20px;">
+            <div class="section-title" style="margin-top:0;">Le carte da ricordare (${state.mistakes.length})</div>
+            <div class="review-list">
+              ${state.mistakes.map(m => `
+                <div class="review-item">
+                  <div class="rev-sent">${escapeHtml(m.before)}<span style="color:var(--success); text-decoration:underline;">${escapeHtml(m.answer)}</span>${escapeHtml(m.after)}</div>
+                  <div class="rev-rule">${escapeHtml(m.rule)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `
+        : `<p style="color:var(--success); font-weight:700; margin:16px 0 24px;">🏆 Nessun errore nell'Arena!</p>`;
+
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">${pct === 100 ? '🏆' : pct >= 70 ? '🦁' : '⚔️'}</div>
+          <h2 style="margin:0;">${headline}</h2>
+          <div class="stars-display" style="color:var(--accent);">${starStr}</div>
+
+          <div class="score-summary">
+            <div class="summary-box">
+              <div class="val">${state.correct}/${total}</div>
+              <div class="lbl">Corrette</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">${pct}%</div>
+              <div class="lbl">Precisione</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">${xpInfo}</div>
+              <div class="lbl">${state.mode === 'full' ? 'Guadagnati' : 'Modalità Ripasso'}</div>
+            </div>
+          </div>
+
+          ${mistakesHtml}
+
+          <div class="actions-row">
+            ${state.mistakes.length > 0 ? `<button class="btn btn-warning" id="retry-mistakes-btn" type="button">🔁 Rigioca solo gli errori (${state.mistakes.length})</button>` : ''}
+            <button class="btn btn-primary" id="replay-all-btn" type="button">↺ Rigioca tutta la missione</button>
+            <a class="btn btn-secondary" href="../index.html">← Torna all'indice</a>
+          </div>
+        </section>
+      `;
+
+      const retryBtn = document.getElementById('retry-mistakes-btn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => startMission('review', state.mistakes));
+      }
+      document.getElementById('replay-all-btn').addEventListener('click', () => startMission('full'));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    renderStartScreen();
+  </script>
+</body>
+</html>
