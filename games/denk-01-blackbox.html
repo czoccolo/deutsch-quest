@@ -321,11 +321,20 @@
       cursor: default;
     }
 
+    .wason-explain {
+      margin: 12px 0 0;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
     .wason-cards {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin: 14px 0 6px;
+      margin: 12px 0 4px;
     }
 
     @media (max-width: 540px) {
@@ -342,12 +351,29 @@
       text-align: center;
       font-size: 0.88rem;
       font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mini-card-back {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-top: 5px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
     }
 
     .mini-card.checked {
       border-color: var(--success);
       background: var(--success-bg);
       color: #86efac;
+    }
+
+    .mini-card.checked .mini-card-back {
+      color: #bbf7d0;
+      border-top-color: rgba(34, 197, 94, 0.35);
     }
 
     .error-msg {
@@ -475,11 +501,12 @@
             type: 'wason-choice',
             topic: '🏫 Schule • Karten-Rätsel',
             claim: '«Alle Schülerinnen und Schüler, die vor einer Prüfung Kaugummi kauen, schreiben eine 6.»',
+            cardExplain: 'Ogni carta rappresenta 1 studente: su un lato c\'è scritto se masticava gomma, sull\'altro il voto preso (Note). Girando una carta scopri il lato nascosto!',
             cards: [
-              { label: 'Kaut Kaugummi', checked: true },
-              { label: 'Kaut KEINEN Kaugummi', checked: false },
-              { label: 'Note 6', checked: false },
-              { label: 'Note 4', checked: false }
+              { label: 'Kaut Kaugummi', back: 'Retro: Note ? (già controllata)', checked: true },
+              { label: 'Kaut KEINEN Kaugummi', back: 'Retro: Note ?', checked: false },
+              { label: 'Note 6', back: 'Retro: Kaugummi ?', checked: false },
+              { label: 'Note 4', back: 'Retro: Kaugummi ?', checked: false }
             ],
             prompt: 'Hai già controllato chi mastica gomma. Quale altra carta DEVI girare per poter smentire la regola?',
             answer: 'Note 4 (wenn diese Person Kaugummi gekaut hat, ist die Regel falsch!)',
@@ -1023,10 +1050,12 @@
 
       const cardsHtml = q.cards
         ? `
+          ${q.cardExplain ? `<p class="wason-explain">ℹ️ ${escapeHtml(q.cardExplain)}</p>` : ''}
           <div class="wason-cards">
             ${q.cards.map(c => `
               <div class="mini-card ${c.checked ? 'checked' : ''}">
-                ${c.checked ? '✅ ' : '🃏 '}${escapeHtml(c.label)}
+                <div>${c.checked ? '✅ ' : '🃏 '}${escapeHtml(c.label)}</div>
+                ${c.back ? `<div class="mini-card-back">${escapeHtml(c.back)}</div>` : ''}
               </div>
             `).join('')}
           </div>
