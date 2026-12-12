@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Denk-Mission 1: Die Blackbox — Deutsch Quest</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <style>
+    /* Mission-specific styles for Die Blackbox */
+    .lab-console {
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .lab-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .lab-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+    }
+
+    .lab-counter {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.16);
+      color: #d8b4fe;
+    }
+
+    .triple-form {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .triple-inputs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .num-input {
+      width: 100%;
+      min-width: 60px;
+      height: 52px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #162033;
+      color: var(--text);
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .num-input:focus {
+      border-color: var(--primary);
+    }
+
+    .num-sep {
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+
+    .test-log {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #162033;
+      border: 1px solid var(--border);
+      font-weight: 700;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .log-row.ok {
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .log-row.err {
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .log-val {
+      font-size: 1.05rem;
+      letter-spacing: 0.03em;
+    }
+
+    .log-badge {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .log-badge.ok {
+      background: var(--success-bg);
+      color: #86efac;
+    }
+
+    .log-badge.err {
+      background: var(--danger-bg);
+      color: #fca5a5;
+    }
+
+    .crate-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .crate-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .crate-btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #162033;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.15s ease, transform 0.1s ease, background 0.15s ease;
+    }
+
+    .crate-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #1e2d47;
+    }
+
+    .crate-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .crate-btn:disabled {
+      cursor: default;
+    }
+
+    .crate-btn.scanned-ok {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .crate-btn.scanned-err {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .crate-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .crate-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .crate-props {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .lab-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .claim-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--purple);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .claim-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #d8b4fe;
+      margin-bottom: 6px;
+    }
+
+    .claim-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .test-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .test-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #7dd3fc;
+      margin-bottom: 4px;
+    }
+
+    .test-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .binary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .binary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .binary-btn {
+      min-height: 76px;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: #162033;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .binary-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #1e2d47;
+    }
+
+    .binary-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .binary-btn .b-main {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .binary-btn .b-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .binary-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #86efac;
+    }
+
+    .binary-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #fca5a5;
+    }
+
+    .binary-btn:disabled {
+      cursor: default;
+    }
+
+    .wason-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0 6px;
+    }
+
+    @media (max-width: 540px) {
+      .wason-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .mini-card {
+      background: #162033;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .mini-card.checked {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #86efac;
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: none;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="game-nav">
+      <a class="btn btn-secondary btn-sm" href="../index.html">← Indice</a>
+      <div class="progress-wrap" aria-label="Progresso missione">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="combo-badge" id="combo-badge"></span>
+      <button class="sound-btn" id="sound-btn" type="button" title="Attiva/disattiva suoni" aria-label="Audio">🔊</button>
+    </nav>
+
+    <main id="app"></main>
+  </div>
+
+  <script src="../assets/storage.js"></script>
+  <script>
+    const MISSION_ID = 'denk-01';
+
+    const ROUNDS = [
+      {
+        id: 1,
+        cssClass: 'r1',
+        emoji: '🔬',
+        badge: 'Round 1 / 3 • Das Geheimlabor',
+        title: 'Scopri la regola della Blackbox!',
+        intro: 'Hai davanti due macchine segrete. Fai degli esperimenti per capire quale regola usano, poi scegli la risposta giusta. Consiglio da scienziato: non cercare solo conferme (✅)... prova anche a SMENTIRE la tua prima idea!',
+        questions: [
+          {
+            id: 'd1r1q1',
+            type: 'blackbox-numbers',
+            tag: 'Zahlen-Roboter B.O.X.',
+            story: 'Der Roboter B.O.X. prüft Codes aus drei Zahlen. Der Beispiel-Code 2 — 4 — 6 leuchtet GRÜN (✅). Finde die geheime Regel heraus!',
+            starter: [2, 4, 6],
+            testFn: (a, b, c) => a < b && b < c,
+            answer: 'Die drei Zahlen werden einfach immer grösser (a < b < c).',
+            options: [
+              'Die drei Zahlen werden einfach immer grösser (a < b < c).',
+              'Jede Zahl ist genau um 2 grösser als die vorherige (+2).',
+              'Es sind drei gerade Zahlen in aufsteigender Reihenfolge.',
+              'Die Summe der ersten beiden Zahlen ergibt die dritte Zahl.'
+            ],
+            rule: 'La regola segreta era semplicissima: tre numeri qualsiasi in ordine crescente (a < b < c)! Quasi tutti provano solo sequenze come 4-6-8 o 10-12-14 (Bestätigungsfehler = bias di conferma). Basta testare «1 — 2 — 3» o «1 — 5 — 99» per smontare subito l\'ipotesi del «+2»!'
+          },
+          {
+            id: 'd1r1q2',
+            type: 'blackbox-crates',
+            tag: 'Raumschiff-Schleuse (Mars-Mission)',
+            story: 'Die Schleuse des Raumschiffs lässt nur bestimmte Frachtkisten an Bord. Kiste #0 (Blau • Metall • 12 kg) wurde akzeptiert (✅). Du hast 3 Test-Scans!',
+            starterCrate: { id: '0', label: 'Kiste #0', props: 'Blau • Metall • 12 kg', ok: true },
+            maxScans: 3,
+            crates: [
+              { id: 'A', label: 'Kiste A', props: 'Blau • Metall • 25 kg', ok: true, falsifying: false },
+              { id: 'B', label: 'Kiste B', props: 'Blau • Plastik • 15 kg', ok: true, falsifying: true },
+              { id: 'C', label: 'Kiste C', props: 'Rot • Metall • 18 kg', ok: true, falsifying: true },
+              { id: 'D', label: 'Kiste D', props: 'Blau • Metall • 6 kg', ok: false, falsifying: true },
+              { id: 'E', label: 'Kiste E', props: 'Grün • Holz • 10 kg', ok: true, falsifying: true },
+              { id: 'F', label: 'Kiste F', props: 'Rot • Plastik • 4 kg', ok: false, falsifying: false }
+            ],
+            answer: 'Die Kiste muss mindestens 10 kg wiegen (Gewicht ≥ 10 kg).',
+            options: [
+              'Die Kiste muss mindestens 10 kg wiegen (Gewicht ≥ 10 kg).',
+              'Die Kiste muss blau und aus Metall sein.',
+              'Die Kiste muss entweder blau oder aus Metall sein.',
+              'Die Kiste muss schwerer als 10 kg und aus Metall sein.'
+            ],
+            rule: 'La regola riguardava solo il peso (≥ 10 kg)! Scansionare Kiste A (Blau • Metall • 25 kg) ti dà solo una conferma inutile. Invece Kiste D (Blau • Metall • 6 kg → ❌) o Kiste E (Grün • Holz • 10 kg → ✅) eliminano subito colore e materiale!'
+          }
+        ]
+      },
+      {
+        id: 2,
+        cssClass: 'r2',
+        emoji: '💥',
+        badge: 'Round 2 / 3 • Der Zerstörungs-Test',
+        title: 'Metti alla prova le affermazioni!',
+        intro: 'Un vero scienziato non chiede «come posso dimostrare che ho ragione?», ma «quale esperimento potrebbe dimostrare che ho TORTO?». Scegli il test che mette davvero alla prova l\'ipotesi!',
+        questions: [
+          {
+            id: 'd1r2q1',
+            type: 'choice',
+            topic: '🏀 Basketball',
+            claim: '«Immer wenn ich meine roten Schuhe trage, treffe ich im Training mehr Dreier!»',
+            prompt: 'Quale esperimento mette DAVVERO alla prova questa ipotesi?',
+            answer: 'Eine Woche lang abwechselnd mit roten und anderen Schuhen werfen und beide Trefferquoten aufschreiben.',
+            options: [
+              'Eine Woche lang abwechselnd mit roten und anderen Schuhen werfen und beide Trefferquoten aufschreiben.',
+              'Die roten Schuhe noch dreimal tragen und zählen, wie viele Körbe fallen.',
+              'Videos von NBA-Profis suchen, die ebenfalls rote Schuhe tragen.',
+              'Die Mitspieler fragen, ob die roten Schuhe schneller aussehen.'
+            ],
+            rule: 'Senza confrontare con le ALTRE scarpe non puoi mai smentire l\'ipotesi! Testare entrambi i casi e registrare i numeri è l\'unico modo per scoprire se il merito è davvero delle scarpe.'
+          },
+          {
+            id: 'd1r2q2',
+            type: 'choice',
+            topic: '🎮 Gaming',
+            claim: '«Wenn man im Spiel vor einer Schatztruhe dreimal springt, bekommt man seltenere Items!»',
+            prompt: 'Quale test può smontare (o confermare davvero) questo trucco?',
+            answer: '20 Truhen MIT Springen und 20 Truhen OHNE Springen öffnen und alle Ergebnisse notieren.',
+            options: [
+              '20 Truhen MIT Springen und 20 Truhen OHNE Springen öffnen und alle Ergebnisse notieren.',
+              'So lange vor Truhen springen, bis endlich ein seltenes Item erscheint.',
+              'Im Chat fragen, bei wem der Trick auch schon einmal geklappt hat.',
+              'Ein YouTube-Video schauen, in dem jemand nach 3 Sprüngen Glück hat.'
+            ],
+            rule: 'Se continui a saltare finché non esce un item raro (o chiedi solo a chi ha avuto fortuna), stai raccogliendo solo conferme. Devi confrontare lo stesso numero di forzieri CON e SENZA salto!'
+          },
+          {
+            id: 'd1r2q3',
+            type: 'wason-choice',
+            topic: '🏫 Schule • Karten-Rätsel',
+            claim: '«Alle Schülerinnen und Schüler, die vor einer Prüfung Kaugummi kauen, schreiben eine 6.»',
+            cards: [
+              { label: 'Kaut Kaugummi', checked: true },
+              { label: 'Kaut KEINEN Kaugummi', checked: false },
+              { label: 'Note 6', checked: false },
+              { label: 'Note 4', checked: false }
+            ],
+            prompt: 'Hai già controllato chi mastica gomma. Quale altra carta DEVI girare per poter smentire la regola?',
+            answer: 'Note 4 (wenn diese Person Kaugummi gekaut hat, ist die Regel falsch!)',
+            options: [
+              'Note 4 (wenn diese Person Kaugummi gekaut hat, ist die Regel falsch!)',
+              'Note 6 (um zu sehen, ob sie auch Kaugummi gekaut hat).',
+              'Kaut KEINEN Kaugummi (um zu sehen, ob sie eine schlechte Note hat).',
+              'Keine weitere Karte — die Regel ist schon bewiesen.'
+            ],
+            rule: 'Classico enigma di Wason! Chi ha preso 6 può solo confermare la regola (anche se non masticava gomma, la regola non vietava di prendere 6 senza gomma). Invece chi ha preso 4 può SMENTIRLA: se aveva la gomma, la regola crolla!'
+          },
+          {
+            id: 'd1r2q4',
+            type: 'choice',
+            topic: '🌿 Natur',
+            claim: '«In diesem Bergsee leben garantiert keine Fische — ich habe beim Spaziergang keinen einzigen gesehen.»',
+            prompt: 'Quale azione mette davvero alla prova l\'affermazione?',
+            answer: 'Mit einer Unterwasserkamera oder einem Kescher an verschiedenen Stellen und Tiefen nachsehen.',
+            options: [
+              'Mit einer Unterwasserkamera oder einem Kescher an verschiedenen Stellen und Tiefen nachsehen.',
+              'Noch einmal genau am gleichen Uferweg spazieren gehen.',
+              'Einen Freund fragen, der ebenfalls nur kurz am Ufer stand.',
+              'Ein Foto vom ruhigen Wasser machen als Beweis.'
+            ],
+            rule: 'Non vedere pesci dalla riva non dimostra che non esistano (assenza di prova ≠ prova di assenza). Per mettere davvero alla prova l\'ipotesi devi cercare proprio dove i pesci potrebbero nascondersi!'
+          }
+        ]
+      },
+      {
+        id: 3,
+        cssClass: 'r3',
+        emoji: '⚖️',
+        badge: 'Round 3 / 3 • Labor-Schiedsrichter',
+        title: 'Echter Test o Bestätigungs-Falle?',
+        intro: 'Ultima sfida veloce! Un compagno propone un\'ipotesi e il test che ha fatto. Fai l\'arbitro scientifico: il suo test può davvero smentire l\'ipotesi (🔬) oppure cerca solo conferme (🪞)?',
+        questions: [
+          {
+            id: 'd1r3q1',
+            type: 'binary',
+            topic: '📱 Schule & Tech',
+            claim: '«Die neue Mathe-App macht meinen Handy-Akku extrem schnell leer.»',
+            test: '«Ich schliesse alle anderen Apps und messe den Akkuverbrauch 30 Minuten MIT der App und 30 Minuten OHNE die App.»',
+            answer: 'real',
+            rule: '🔬 Echter Test! Misurare con e senza l\'app nelle stesse condizioni permette di smentire l\'ipotesi se il consumo risulta uguale.'
+          },
+          {
+            id: 'd1r3q2',
+            type: 'binary',
+            topic: '⚽ Fussball',
+            claim: '«Immer wenn es regnet, verliert unsere Mannschaft.»',
+            test: '«Ich suche in unseren alten Resultaten gezielt nach den letzten drei Spielen im Regen, die wir verloren haben.»',
+            answer: 'trap',
+            rule: '🪞 Bestätigungs-Falle! Cercare solo le sconfitte sotto la pioggia (cherry-picking) ignora tutte le volte che avete vinto sotto la pioggia o perso col sole.'
+          },
+          {
+            id: 'd1r3q3',
+            type: 'binary',
+            topic: '🪐 Weltraum',
+            claim: '«Jeder Himmelskörper mit Ringen ist ein riesiger Gasplanet.»',
+            test: '«Ich suche in einer Astronomie-Datenbank gezielt nach kleinen Gesteins- oder Zwergplaneten, die trotzdem Ringe haben (wie Haumea oder Chariklo).»',
+            answer: 'real',
+            rule: '🔬 Echter Test! Cercare attivamente un controesempio è la forma più pura di falsificazione — e infatti Haumea e Chariklo hanno davvero degli anelli!'
+          },
+          {
+            id: 'd1r3q4',
+            type: 'binary',
+            topic: '🎧 Lernen',
+            claim: '«Laute Musik beim Lernen hilft mir, Vokabeln besser zu behalten.»',
+            test: '«Ich höre meine Lieblings-Playlist beim Lernen und merke, dass ich super Laune habe — also stimmt es!»',
+            answer: 'trap',
+            rule: '🪞 Bestätigungs-Falle! Sentirsi di buon umore non misura quanti vocaboli ricordi davvero. Per testarlo dovresti fare un mini-quiz dopo aver studiato CON musica e uno SENZA musica.'
+          }
+        ]
+      }
+    ];
+
+    const appEl = document.getElementById('app');
+    const progressEl = document.getElementById('progress-fill');
+    const comboEl = document.getElementById('combo-badge');
+    const soundBtn = document.getElementById('sound-btn');
+
+    function updateSoundIcon() {
+      soundBtn.textContent = DeutschStorage.isSoundEnabled() ? '🔊' : '🔇';
+    }
+    updateSoundIcon();
+    soundBtn.addEventListener('click', () => {
+      DeutschStorage.toggleSound();
+      updateSoundIcon();
+      DeutschStorage.playTone('ok');
+    });
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let state = {
+      mode: 'full',
+      queue: [],
+      index: 0,
+      correct: 0,
+      combo: 0,
+      mistakes: [],
+      lastRoundShown: 0,
+      answered: false,
+      // Blackbox lab tracking
+      labTests: [],
+      scannedCrates: [],
+      falsifyingMovesCount: 0,
+      showRuleChoices: false
+    };
+
+    function buildFullQueue() {
+      const q = [];
+      ROUNDS.forEach(round => {
+        round.questions.forEach(item => {
+          q.push({ ...item, round });
+        });
+      });
+      return q;
+    }
+
+    function renderStartScreen() {
+      progressEl.style.width = '0%';
+      comboEl.textContent = '';
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">🔬</div>
+          <span class="mission-badge denk" style="margin-bottom:10px;">Denk-Mission 1 • ~6 min</span>
+          <h2 style="margin:6px 0 10px; font-size:1.55rem;">Die Blackbox</h2>
+          <p style="color:var(--text-muted); max-width:540px; margin:0 auto 22px;">
+            Il nostro cervello ama cercare conferme... ma spesso ci porta fuori strada! In 3 round interattivi scoprirai cos'è il <strong>Bestätigungsfehler</strong> e come usare la <strong>Falsifikation</strong> come superpotere scientifico.
+          </p>
+
+          <div class="score-summary" style="margin-bottom:24px;">
+            <div class="summary-box">
+              <div class="val" style="color:#7dd3fc;">1</div>
+              <div class="lbl">2-4-6 &amp; Mars Labor</div>
+            </div>
+            <div class="summary-box">
+              <div class="val" style="color:#fcd34d;">2</div>
+              <div class="lbl">Zerstörungs-Test</div>
+            </div>
+            <div class="summary-box">
+              <div class="val" style="color:#d8b4fe;">3</div>
+              <div class="lbl">Labor-Schiedsrichter</div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="start-btn" type="button">Entra nel laboratorio →</button>
+        </section>
+      `;
+      document.getElementById('start-btn').addEventListener('click', () => startMission('full'));
+    }
+
+    function startMission(mode, customQueue) {
+      state = {
+        mode,
+        queue: customQueue ? [...customQueue] : buildFullQueue(),
+        index: 0,
+        correct: 0,
+        combo: 0,
+        mistakes: [],
+        lastRoundShown: 0,
+        answered: false,
+        labTests: [],
+        scannedCrates: [],
+        falsifyingMovesCount: 0,
+        showRuleChoices: false
+      };
+      nextStep();
+    }
+
+    function nextStep() {
+      if (state.index >= state.queue.length) {
+        renderSummary();
+        return;
+      }
+
+      const item = state.queue[state.index];
+      const pct = Math.round((state.index / state.queue.length) * 100);
+      progressEl.style.width = `${pct}%`;
+
+      if (state.mode === 'full' && item.round.id !== state.lastRoundShown) {
+        state.lastRoundShown = item.round.id;
+        renderRoundIntro(item.round);
+        return;
+      }
+
+      renderQuestion(item);
+    }
+
+    function renderRoundIntro(round) {
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">${round.emoji}</div>
+          <div class="round-banner ${round.cssClass}">${escapeHtml(round.badge)}</div>
+          <h2 style="margin:6px 0 10px;">${escapeHtml(round.title)}</h2>
+          <p style="color:var(--text-muted); max-width:540px; margin:0 auto 24px;">
+            ${escapeHtml(round.intro)}
+          </p>
+          <button class="btn btn-primary" id="round-go-btn" type="button">Inizia Round ${round.id} →</button>
+        </section>
+      `;
+      document.getElementById('round-go-btn').addEventListener('click', () => {
+        renderQuestion(state.queue[state.index]);
+      });
+    }
+
+    function renderQuestion(q) {
+      state.answered = false;
+      state.labTests = [];
+      state.scannedCrates = [];
+      state.showRuleChoices = false;
+
+      if (q.type === 'blackbox-numbers') {
+        renderBlackboxNumbers(q);
+      } else if (q.type === 'blackbox-crates') {
+        renderBlackboxCrates(q);
+      } else if (q.type === 'binary') {
+        renderBinaryQuestion(q);
+      } else {
+        renderChoiceQuestion(q);
+      }
+    }
+
+    /* ---------------- ROUND 1A: WASON 2-4-6 LAB ---------------- */
+    function renderBlackboxNumbers(q) {
+      const stepLabel = state.mode === 'review'
+        ? `Ripasso ${state.index + 1} / ${state.queue.length}`
+        : `${q.round.badge} • Lab 1/2`;
+
+      appEl.innerHTML = `
+        <section class="card">
+          <div class="round-banner ${q.round.cssClass}">${escapeHtml(stepLabel)}</div>
+          <div class="claim-box">
+            <div class="claim-label">🤖 ${escapeHtml(q.tag)}</div>
+            <p class="claim-text">${escapeHtml(q.story)}</p>
+          </div>
+
+          <div class="lab-console">
+            <div class="lab-header">
+              <span class="lab-title">Console di Test</span>
+              <span class="lab-counter" id="test-count">Test eseguiti: 0</span>
+            </div>
+
+            <form class="triple-form" id="triple-form" autocomplete="off">
+              <div class="triple-inputs">
+                <input class="num-input" id="num-a" type="number" inputmode="numeric" placeholder="?" aria-label="Prima cifra" required />
+                <span class="num-sep">—</span>
+                <input class="num-input" id="num-b" type="number" inputmode="numeric" placeholder="?" aria-label="Seconda cifra" required />
+                <span class="num-sep">—</span>
+                <input class="num-input" id="num-c" type="number" inputmode="numeric" placeholder="?" aria-label="Terza cifra" required />
+              </div>
+              <button class="btn btn-primary btn-sm" id="run-test-btn" type="submit">Testa!</button>
+            </form>
+            <p class="error-msg" id="input-err">Inserisci tre numeri validi!</p>
+
+            <div class="test-log" id="test-log">
+              <div class="log-row ok">
+                <span class="log-val">${q.starter.join(' — ')} <span style="font-size:0.8rem; color:var(--text-muted);">(Beispiel)</span></span>
+                <span class="log-badge ok">✅ AKZEPTIERT</span>
+              </div>
+            </div>
+
+            <div class="lab-actions" id="lab-actions">
+              <span style="font-size:0.85rem; color:var(--text-muted);">Fai almeno 1 test prima di scegliere la regola.</span>
+              <button class="btn btn-warning btn-sm" id="guess-rule-btn" type="button" disabled>Ho capito la regola! →</button>
+            </div>
+          </div>
+
+          <div id="rule-section" style="display:none;">
+            <p class="question-prompt">Qual è la regola segreta programmata nel robot B.O.X.?</p>
+            <div class="var-options" id="options-list"></div>
+          </div>
+
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <p class="feedback-text" id="feedback-text"></p>
+            <div class="next-row">
+              <button class="btn btn-primary btn-sm" id="next-btn" type="button">Avanti →</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const form = document.getElementById('triple-form');
+      const inputA = document.getElementById('num-a');
+      const inputB = document.getElementById('num-b');
+      const inputC = document.getElementById('num-c');
+      const errEl = document.getElementById('input-err');
+      const logEl = document.getElementById('test-log');
+      const countEl = document.getElementById('test-count');
+      const guessBtn = document.getElementById('guess-rule-btn');
+
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        if (state.answered || state.showRuleChoices) return;
+
+        const a = Number(inputA.value);
+        const b = Number(inputB.value);
+        const c = Number(inputC.value);
+        if (inputA.value === '' || inputB.value === '' || inputC.value === '' || Number.isNaN(a) || Number.isNaN(b) || Number.isNaN(c)) {
+          errEl.classList.add('show');
+          return;
+        }
+        errEl.classList.remove('show');
+
+        const ok = q.testFn(a, b, c);
+        const isPlusTwo = (b - a === 2) && (c - b === 2);
+        const isFalsifyingAttempt = !ok || !isPlusTwo;
+        state.labTests.push({ a, b, c, ok, isFalsifyingAttempt });
+        DeutschStorage.playTone(ok ? 'ok' : 'err');
+
+        const row = document.createElement('div');
+        row.className = `log-row ${ok ? 'ok' : 'err'}`;
+        row.innerHTML = `
+          <span class="log-val">${a} — ${b} — ${c}</span>
+          <span class="log-badge ${ok ? 'ok' : 'err'}">${ok ? '✅ AKZEPTIERT' : '❌ ABGELEHNT'}</span>
+        `;
+        logEl.prepend(row);
+
+        countEl.textContent = `Test eseguiti: ${state.labTests.length}`;
+        guessBtn.disabled = false;
+
+        inputA.value = '';
+        inputB.value = '';
+        inputC.value = '';
+        inputA.focus();
+      });
+
+      guessBtn.addEventListener('click', () => {
+        if (state.showRuleChoices) return;
+        state.showRuleChoices = true;
+        inputA.disabled = true;
+        inputB.disabled = true;
+        inputC.disabled = true;
+        document.getElementById('run-test-btn').disabled = true;
+        document.getElementById('lab-actions').style.display = 'none';
+
+        const hadFalsifying = state.labTests.some(t => t.isFalsifyingAttempt);
+        if (hadFalsifying) state.falsifyingMovesCount++;
+
+        const ruleSection = document.getElementById('rule-section');
+        const optionsList = document.getElementById('options-list');
+        const shuffled = shuffle(q.options);
+
+        optionsList.innerHTML = shuffled.map((opt, idx) => `
+          <button class="var-btn" type="button" data-idx="${idx}">${escapeHtml(opt)}</button>
+        `).join('');
+
+        ruleSection.style.display = 'block';
+        ruleSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        optionsList.querySelectorAll('.var-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const chosen = shuffled[Number(btn.getAttribute('data-idx'))];
+            const methodNote = hadFalsifying
+              ? ' 🔬 Ottimo metodo: hai provato combinazioni fuori dal solito «+2»!'
+              : ' 🪞 Nota da laboratorio: hai testato solo combinazioni «+2» che confermavano la prima impressione!';
+            handleRuleSelection(q, chosen, btn, optionsList, methodNote);
+          });
+        });
+      });
+    }
+
+    /* ---------------- ROUND 1B: MARS CARGO CRATES LAB ---------------- */
+    function renderBlackboxCrates(q) {
+      const stepLabel = state.mode === 'review'
+        ? `Ripasso ${state.index + 1} / ${state.queue.length}`
+        : `${q.round.badge} • Lab 2/2`;
+
+      appEl.innerHTML = `
+        <section class="card">
+          <div class="round-banner ${q.round.cssClass}">${escapeHtml(stepLabel)}</div>
+          <div class="claim-box">
+            <div class="claim-label">🚀 ${escapeHtml(q.tag)}</div>
+            <p class="claim-text">${escapeHtml(q.story)}</p>
+          </div>
+
+          <div class="lab-console">
+            <div class="lab-header">
+              <span class="lab-title">Scanner Frachtkisten</span>
+              <span class="lab-counter" id="scans-left">Scan rimasti: ${q.maxScans}</span>
+            </div>
+
+            <div class="log-row ok" style="margin-bottom:12px;">
+              <span class="log-val">📦 ${escapeHtml(q.starterCrate.label)}: ${escapeHtml(q.starterCrate.props)} <span style="font-size:0.8rem; color:var(--text-muted);">(Beispiel)</span></span>
+              <span class="log-badge ok">✅ AKZEPTIERT</span>
+            </div>
+
+            <p class="question-prompt" style="margin-bottom:10px;">Tocca fino a ${q.maxScans} casse da scansionare:</p>
+            <div class="crate-grid" id="crate-grid">
+              ${q.crates.map(c => `
+                <button class="crate-btn" type="button" data-id="${c.id}">
+                  <div class="crate-info">
+                    <span class="crate-name">📦 ${escapeHtml(c.label)}</span>
+                    <span class="crate-props">${escapeHtml(c.props)}</span>
+                  </div>
+                  <span class="log-badge" id="badge-${c.id}" style="background:rgba(255,255,255,0.06); color:var(--text-muted);">Scansiona</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="lab-actions" id="lab-actions">
+              <span style="font-size:0.85rem; color:var(--text-muted);">Scansiona almeno 1 cassa prima di scegliere la regola.</span>
+              <button class="btn btn-warning btn-sm" id="guess-rule-btn" type="button" disabled>Ho capito la regola! →</button>
+            </div>
+          </div>
+
+          <div id="rule-section" style="display:none;">
+            <p class="question-prompt">Qual è la vera regola della chiusa spaziale?</p>
+            <div class="var-options" id="options-list"></div>
+          </div>
+
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <p class="feedback-text" id="feedback-text"></p>
+            <div class="next-row">
+              <button class="btn btn-primary btn-sm" id="next-btn" type="button">Avanti →</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const scansEl = document.getElementById('scans-left');
+      const guessBtn = document.getElementById('guess-rule-btn');
+      const crateBtns = appEl.querySelectorAll('.crate-btn');
+
+      function openCrateRuleChoices() {
+        if (state.showRuleChoices) return;
+        state.showRuleChoices = true;
+        crateBtns.forEach(b => { b.disabled = true; });
+        document.getElementById('lab-actions').style.display = 'none';
+
+        const hadFalsifying = state.scannedCrates.some(c => c.falsifying);
+        if (hadFalsifying) state.falsifyingMovesCount++;
+
+        const ruleSection = document.getElementById('rule-section');
+        const optionsList = document.getElementById('options-list');
+        const shuffled = shuffle(q.options);
+
+        optionsList.innerHTML = shuffled.map((opt, idx) => `
+          <button class="var-btn" type="button" data-idx="${idx}">${escapeHtml(opt)}</button>
+        `).join('');
+
+        ruleSection.style.display = 'block';
+        ruleSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        optionsList.querySelectorAll('.var-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const chosen = shuffled[Number(btn.getAttribute('data-idx'))];
+            const methodNote = hadFalsifying
+              ? ' 🔬 Scelta furba: hai variato colore, materiale o peso per isolare la vera causa!'
+              : ' 🪞 Attenzione: hai evitato le casse che potevano smentire l\'ipotesi «Blau + Metall»!';
+            handleRuleSelection(q, chosen, btn, optionsList, methodNote);
+          });
+        });
+      }
+
+      crateBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.showRuleChoices || state.scannedCrates.length >= q.maxScans) return;
+          const id = btn.getAttribute('data-id');
+          const crate = q.crates.find(c => c.id === id);
+          if (!crate || state.scannedCrates.includes(crate)) return;
+
+          state.scannedCrates.push(crate);
+          btn.disabled = true;
+          btn.classList.add(crate.ok ? 'scanned-ok' : 'scanned-err');
+          const badge = document.getElementById(`badge-${crate.id}`);
+          badge.className = `log-badge ${crate.ok ? 'ok' : 'err'}`;
+          badge.textContent = crate.ok ? '✅ OK' : '❌ NO';
+          badge.removeAttribute('style');
+
+          DeutschStorage.playTone(crate.ok ? 'ok' : 'err');
+
+          const left = q.maxScans - state.scannedCrates.length;
+          scansEl.textContent = `Scan rimasti: ${left}`;
+          guessBtn.disabled = false;
+
+          if (left === 0) {
+            openCrateRuleChoices();
+          }
+        });
+      });
+
+      guessBtn.addEventListener('click', openCrateRuleChoices);
+    }
+
+    function handleRuleSelection(q, chosen, clickedBtn, containerEl, methodNote) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const isCorrect = chosen === q.answer;
+      containerEl.querySelectorAll('.var-btn').forEach(b => {
+        b.disabled = true;
+        if (b.textContent === q.answer) b.classList.add('correct');
+      });
+
+      const fbBox = document.getElementById('feedback-box');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbText = document.getElementById('feedback-text');
+
+      if (isCorrect) {
+        state.correct++;
+        state.combo++;
+        DeutschStorage.playTone('ok');
+        fbBox.classList.add('show', 'ok');
+        fbTitle.textContent = state.combo >= 3 ? `✅ Regola smascherata! Combo x${state.combo}!` : '✅ Esatto! Hai craccato la Blackbox!';
+        fbText.textContent = q.rule + (methodNote || '');
+      } else {
+        state.combo = 0;
+        state.mistakes.push(q);
+        clickedBtn.classList.add('wrong');
+        DeutschStorage.playTone('err');
+        fbBox.classList.add('show', 'err');
+        fbTitle.textContent = '❌ Trappola scattata!';
+        fbText.textContent = q.rule + (methodNote || '');
+      }
+
+      comboEl.textContent = state.combo >= 2 ? `🔥 x${state.combo}` : '';
+      fbBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      document.getElementById('next-btn').addEventListener('click', () => {
+        state.index++;
+        nextStep();
+      });
+    }
+
+    /* ---------------- ROUND 2: FALSIFICATION CHOICE ---------------- */
+    function renderChoiceQuestion(q) {
+      const shuffled = shuffle(q.options);
+      const stepLabel = state.mode === 'review'
+        ? `Ripasso ${state.index + 1} / ${state.queue.length}`
+        : `${q.round.badge} • Sfida ${state.index - 1}/4`;
+
+      const cardsHtml = q.cards
+        ? `
+          <div class="wason-cards">
+            ${q.cards.map(c => `
+              <div class="mini-card ${c.checked ? 'checked' : ''}">
+                ${c.checked ? '✅ ' : '🃏 '}${escapeHtml(c.label)}
+              </div>
+            `).join('')}
+          </div>
+        `
+        : '';
+
+      appEl.innerHTML = `
+        <section class="card">
+          <div class="round-banner ${q.round.cssClass}">${escapeHtml(stepLabel)}</div>
+          <div class="claim-box">
+            <div class="claim-label">${escapeHtml(q.topic)} • Behauptung</div>
+            <p class="claim-text">${escapeHtml(q.claim)}</p>
+            ${cardsHtml}
+          </div>
+
+          <p class="question-prompt">${escapeHtml(q.prompt)}</p>
+          <div class="var-options" id="options-list">
+            ${shuffled.map((opt, idx) => `
+              <button class="var-btn" type="button" data-idx="${idx}">${escapeHtml(opt)}</button>
+            `).join('')}
+          </div>
+
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <p class="feedback-text" id="feedback-text"></p>
+            <div class="next-row">
+              <button class="btn btn-primary btn-sm" id="next-btn" type="button">Avanti →</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const optionsList = document.getElementById('options-list');
+      optionsList.querySelectorAll('.var-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chosen = shuffled[Number(btn.getAttribute('data-idx'))];
+          handleRuleSelection(q, chosen, btn, optionsList, '');
+        });
+      });
+    }
+
+    /* ---------------- ROUND 3: LAB REFEREE (BINARY) ---------------- */
+    function renderBinaryQuestion(q) {
+      const stepLabel = state.mode === 'review'
+        ? `Ripasso ${state.index + 1} / ${state.queue.length}`
+        : `${q.round.badge} • Caso ${state.index - 5}/4`;
+
+      appEl.innerHTML = `
+        <section class="card">
+          <div class="round-banner ${q.round.cssClass}">${escapeHtml(stepLabel)}</div>
+          <div class="claim-box">
+            <div class="claim-label">${escapeHtml(q.topic)} • Hypothese</div>
+            <p class="claim-text">${escapeHtml(q.claim)}</p>
+            <div class="test-box">
+              <div class="test-label">🧪 Durchgeführter Test</div>
+              <p class="test-text">${escapeHtml(q.test)}</p>
+            </div>
+          </div>
+
+          <p class="question-prompt">Verdetto dell'arbitro scientifico:</p>
+          <div class="binary-grid" id="binary-grid">
+            <button class="binary-btn" type="button" data-val="real">
+              <span class="b-main">🔬 Echter Test</span>
+              <span class="b-sub">Può davvero smentire l'ipotesi</span>
+            </button>
+            <button class="binary-btn" type="button" data-val="trap">
+              <span class="b-main">🪞 Bestätigungs-Falle</span>
+              <span class="b-sub">Cerca solo conferme</span>
+            </button>
+          </div>
+
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <p class="feedback-text" id="feedback-text"></p>
+            <div class="next-row">
+              <button class="btn btn-primary btn-sm" id="next-btn" type="button">Avanti →</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const grid = document.getElementById('binary-grid');
+      grid.querySelectorAll('.binary-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.answered) return;
+          state.answered = true;
+
+          const val = btn.getAttribute('data-val');
+          const isCorrect = val === q.answer;
+
+          grid.querySelectorAll('.binary-btn').forEach(b => {
+            b.disabled = true;
+            if (b.getAttribute('data-val') === q.answer) b.classList.add('correct');
+          });
+
+          const fbBox = document.getElementById('feedback-box');
+          const fbTitle = document.getElementById('feedback-title');
+          const fbText = document.getElementById('feedback-text');
+
+          if (isCorrect) {
+            state.correct++;
+            state.combo++;
+            DeutschStorage.playTone('ok');
+            fbBox.classList.add('show', 'ok');
+            fbTitle.textContent = state.combo >= 3 ? `✅ Verdetto perfetto! Combo x${state.combo}!` : '✅ Verdetto corretto!';
+            fbText.textContent = q.rule;
+          } else {
+            state.combo = 0;
+            state.mistakes.push(q);
+            btn.classList.add('wrong');
+            DeutschStorage.playTone('err');
+            fbBox.classList.add('show', 'err');
+            fbTitle.textContent = '❌ Attenzione alla trappola!';
+            fbText.textContent = q.rule;
+          }
+
+          comboEl.textContent = state.combo >= 2 ? `🔥 x${state.combo}` : '';
+          fbBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+          document.getElementById('next-btn').addEventListener('click', () => {
+            state.index++;
+            nextStep();
+          });
+        });
+      });
+    }
+
+    /* ---------------- SUMMARY ---------------- */
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      comboEl.textContent = '';
+
+      const total = state.queue.length;
+      const pct = Math.round((state.correct / total) * 100);
+      let stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
+      let xpInfo = '';
+
+      if (state.mode === 'full') {
+        const res = DeutschStorage.recordMissionResult(MISSION_ID, state.correct, total);
+        stars = res.stars;
+        xpInfo = `+${res.earnedXp} XP`;
+      } else {
+        xpInfo = state.mistakes.length === 0 ? 'Ripasso perfetto!' : 'Ottimo allenamento!';
+      }
+
+      if (stars >= 2 || state.mistakes.length === 0) {
+        DeutschStorage.playTone('win');
+      }
+
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      const headline = pct === 100
+        ? 'Scienziato imbattibile! 100%!'
+        : pct >= 80
+          ? 'Ottimo istinto scientifico!'
+          : pct >= 60
+            ? 'Buon esperimento! Rivedi le trappole.'
+            : 'Le trappole del cervello sono furbe — riprova!';
+
+      const labBadge = state.mode === 'full'
+        ? `<p style="color:#d8b4fe; font-weight:700; margin:0 0 18px;">
+            🔬 Nel laboratorio iniziale hai usato test falsificanti in <strong>${state.falsifyingMovesCount}/2</strong> Blackbox.
+          </p>`
+        : '';
+
+      const mistakesHtml = state.mistakes.length > 0
+        ? `
+          <div style="text-align:left; margin-top:20px;">
+            <div class="section-title" style="margin-top:0;">Appunti di laboratorio — Da rivedere (${state.mistakes.length})</div>
+            <div class="review-list">
+              ${state.mistakes.map(m => {
+                const titleText = m.tag || m.claim || '';
+                return `
+                  <div class="review-item">
+                    <div class="rev-sent">${escapeHtml(titleText)}</div>
+                    <div class="rev-rule">${escapeHtml(m.rule)}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `
+        : `<p style="color:var(--success); font-weight:700; margin:16px 0 24px;">🏆 Zero trappole! Hai padroneggiato la Falsifikation!</p>`;
+
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">${pct === 100 ? '🏆' : pct >= 70 ? '🔬' : '🧪'}</div>
+          <h2 style="margin:0;">${headline}</h2>
+          <div class="stars-display" style="color:var(--accent);">${starStr}</div>
+          ${labBadge}
+
+          <div class="score-summary">
+            <div class="summary-box">
+              <div class="val">${state.correct}/${total}</div>
+              <div class="lbl">Corrette</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">${pct}%</div>
+              <div class="lbl">Precisione</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">${xpInfo}</div>
+              <div class="lbl">${state.mode === 'full' ? 'Guadagnati' : 'Modalità Ripasso'}</div>
+            </div>
+          </div>
+
+          ${mistakesHtml}
+
+          <div class="actions-row">
+            ${state.mistakes.length > 0 ? `<button class="btn btn-warning" id="retry-mistakes-btn" type="button">🔁 Rigioca solo gli errori (${state.mistakes.length})</button>` : ''}
+            <button class="btn btn-primary" id="replay-all-btn" type="button">↺ Rigioca tutta la missione</button>
+            <a class="btn btn-secondary" href="../index.html">← Torna all'indice</a>
+          </div>
+        </section>
+      `;
+
+      const retryBtn = document.getElementById('retry-mistakes-btn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => startMission('review', state.mistakes));
+      }
+      document.getElementById('replay-all-btn').addEventListener('click', () => startMission('full'));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    renderStartScreen();
+  </script>
+</body>
+</html>
