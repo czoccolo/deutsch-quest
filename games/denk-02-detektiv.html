@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Denk-Mission 2: Der Wett-Detektiv — Deutsch Quest</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <style>
+    /* Mission-specific styles for Der Wett-Detektiv */
+    .top-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .top-meta-row .round-banner {
+      margin-bottom: 0;
+    }
+
+    .bankroll-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+
+    .bankroll-pill.gain {
+      background: var(--success-bg);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .bankroll-pill.loss {
+      background: var(--danger-bg);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .claim-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--purple);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .claim-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #d8b4fe;
+      margin-bottom: 6px;
+    }
+
+    .claim-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* Round 1: Confidence Betting */
+    .tf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tf-btn {
+      min-height: 62px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: #162033;
+      color: var(--text);
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .tf-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #1e2d47;
+    }
+
+    .tf-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .tf-btn.selected {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+    }
+
+    .tf-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #86efac;
+    }
+
+    .tf-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #fca5a5;
+    }
+
+    .tf-btn:disabled {
+      cursor: default;
+    }
+
+    .conf-section {
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      transition: opacity 0.2s ease;
+    }
+
+    .conf-section.locked-step {
+      opacity: 0.45;
+    }
+
+    .conf-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 580px) {
+      .conf-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .conf-btn {
+      padding: 14px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #162033;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .conf-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #1e2d47;
+    }
+
+    .conf-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .conf-btn:disabled {
+      cursor: default;
+    }
+
+    .conf-btn.chosen-ok {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .conf-btn.chosen-err {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .conf-pct {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .conf-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .conf-stakes {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .conf-stakes .pos { color: #86efac; font-weight: 700; }
+    .conf-stakes .neg { color: #fca5a5; font-weight: 700; }
+
+    /* Round 2: Bayesian Krimi Chip Board */
+    .clue-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .clue-item {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.94rem;
+      color: #94a3b8;
+      line-height: 1.45;
+    }
+
+    .clue-item.current {
+      background: #0b1222;
+      border-color: rgba(245, 158, 11, 0.55);
+      border-left: 4px solid var(--accent);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 1.02rem;
+    }
+
+    .clue-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+
+    .clue-item.current .clue-tag {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+    }
+
+    .chip-pool-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .pool-status {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+
+    .pool-status.ready {
+      color: #86efac;
+    }
+
+    .suspects-board {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .suspect-card {
+      background: #162033;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .suspect-card.has-chips {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .suspect-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .suspect-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .suspect-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .suspect-desc {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+
+    .chip-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      border: 2px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1.3rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .step-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #1e2d47;
+    }
+
+    .step-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .step-btn:disabled {
+      opacity: 0.32;
+      cursor: default;
+    }
+
+    .pct-readout {
+      min-width: 54px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .prob-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .prob-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      transition: width 0.2s ease;
+    }
+
+    .chip-dots {
+      display: flex;
+      gap: 5px;
+      min-height: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .chip-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    .chip-dot.empty {
+      background: rgba(148, 163, 184, 0.2);
+      box-shadow: none;
+    }
+
+    .krimi-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Round 3: Clue Comparison */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 580px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .clue-choice-btn {
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: #162033;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .clue-choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #1e2d47;
+    }
+
+    .clue-choice-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .clue-choice-btn:disabled {
+      cursor: default;
+    }
+
+    .clue-choice-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #86efac;
+    }
+
+    .clue-choice-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #fca5a5;
+    }
+
+    .clue-choice-head {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #7dd3fc;
+    }
+
+    .clue-choice-btn.correct .clue-choice-head { color: #86efac; }
+    .clue-choice-btn.wrong .clue-choice-head { color: #fca5a5; }
+
+    .clue-choice-body {
+      font-size: 1.02rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="game-nav">
+      <a class="btn btn-secondary btn-sm" href="../index.html">← Indice</a>
+      <div class="progress-wrap" aria-label="Progresso missione">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <span class="combo-badge" id="combo-badge"></span>
+      <button class="sound-btn" id="sound-btn" type="button" title="Attiva/disattiva suoni" aria-label="Audio">🔊</button>
+    </nav>
+
+    <main id="app"></main>
+  </div>
+
+  <script src="../assets/storage.js"></script>
+  <script>
+    const MISSION_ID = 'denk-02';
+
+    const CONFIDENCE_TIERS = [
+      { id: '55', pct: 55, label: 'Unsicher', win: 10, lose: -5 },
+      { id: '75', pct: 75, label: 'Ziemlich sicher', win: 20, lose: -25 },
+      { id: '95', pct: 95, label: 'Fast sicher!', win: 30, lose: -60 }
+    ];
+
+    const KRIMI_STORY = 'Im Klassenlager ist vor dem grossen Fussball-Turnier das goldene Kapitäns-Trikot aus dem Materialraum verschwunden! Drei Verdächtige waren am Nachmittag in der Nähe.';
+
+    const SUSPECTS = [
+      {
+        id: 'noah',
+        name: '🧢 Noah',
+        desc: 'Spielt im Tor, liebt Gaming und trägt fast immer blaue Sneakers.'
+      },
+      {
+        id: 'mia',
+        name: '🎧 Mia',
+        desc: 'Zeichnet gerne im Skizzenbuch, trägt eine gelbe Regenjacke und hat den Schlüssel zum Bastelraum.'
+      },
+      {
+        id: 'timo',
+        name: '🛹 Timo',
+        desc: 'Fährt Skateboard, hat immer Kaugummi dabei und trägt heute einen roten Hoodie.'
+      }
+    ];
+
+    const KRIMI_CLUES = [
+      'Vor der Tür des Materialraums liegt ein frisches Kaugummipapier. Aber Achtung: Fast die halbe Klasse kaut im Lager Kaugummi!',
+      'Der Lagerleiter zeigt ein Foto der Eingangs-Kamera: Genau zur Tatzeit (15:10 Uhr) fuhr Timo draussen auf dem Platz Skateboard — er konnte gar nicht im Materialraum sein! Ausserdem fand man am Türgriff einen kleinen Fleck grüner Acrylfarbe aus dem Bastelraum.',
+      'Plot-Twist! Im Bastelraum erzählt die Lehrerin, dass Noah um 15:00 Uhr heimlich eine grüne Figur für sein Gaming-Regal bemalt hat — und aus dem Reissverschluss seiner Sporttasche schaut ein goldener Ärmel heraus!'
+    ];
+
+    const ROUNDS = [
+      {
+        id: 1,
+        cssClass: 'r1',
+        emoji: '🎲',
+        badge: 'Round 1 / 3 • Kalibrierungs-Check',
+        title: 'Quanto sei davvero sicuro?',
+        intro: 'Scegli Richtig o Falsch e poi scommetti la tua sicurezza (55%, 75% o 95%). Inizi con 100 Wett-Punkte: se sei sicuro al 95% e hai ragione vinci tanto (+30), ma se sbagli perdi pesante (-60)! Un buon detective sa quando dire «non sono sicuro».',
+        questions: [
+          {
+            id: 'd2r1q1',
+            type: 'bet',
+            topic: '🪐 Weltraum',
+            statement: '«Ein Tag auf dem Planeten Venus dauert länger als ein ganzes Jahr auf der Venus.»',
+            answer: true,
+            rule: 'Vero! Venere gira su se stessa lentissimamente (243 giorni terrestri), mentre impiega solo 225 giorni per girare intorno al Sole. Nei fatti sorprendenti, puntare 55% ti protegge dagli errori!'
+          },
+          {
+            id: 'd2r1q2',
+            type: 'bet',
+            topic: '🇨🇭 Schweiz',
+            statement: '«Die Schweiz hat vier offizielle Landessprachen: Deutsch, Französisch, Italienisch und Rätoromanisch.»',
+            answer: true,
+            rule: 'Vero! Quando conosci davvero un fatto solido, puntare 95% ti premia al massimo (+30 Pkt). Calibrarsi non significa dubitare di tutto, ma dosare bene la sicurezza!'
+          },
+          {
+            id: 'd2r1q3',
+            type: 'bet',
+            topic: '🏀 Basketball',
+            statement: '«Ein offizieller Basketballkorb hängt genau 2,50 Meter über dem Boden.»',
+            answer: false,
+            rule: 'Falso! Il canestro ufficiale (FIBA e NBA) è alto 3,05 metri (10 piedi), non 2,50 m. Se non ricordavi la misura esatta, usare 55% o 75% era la mossa da pro!'
+          },
+          {
+            id: 'd2r1q4',
+            type: 'bet',
+            topic: '🌿 Natur',
+            statement: '«Bananen wachsen in der Natur auf grossen Bäumen mit echtem Holzstamm.»',
+            answer: false,
+            rule: 'Falso! Il banano non è un albero ma una gigantesca pianta erbacea (Staude): il suo fusto non è di legno, ma fatto di foglie arrotolate! Un classico caso in cui il cervello rischia troppa sicurezza.'
+          }
+        ]
+      },
+      {
+        id: 2,
+        cssClass: 'r2',
+        emoji: '🕵️',
+        badge: 'Round 2 / 3 • Der Krimi',
+        title: 'Das verschwundene Pokal-Trikot',
+        intro: 'Risolvi il mistero del Klassenlager! Hai 10 fiche di probabilità (1 fiche = 10%) da distribuire tra i 3 sospettati. Dopo ogni nuovo indizio, aggiorna le tue fiche: mai saltare subito al 100% su un indizio debole, e abbi il coraggio di cambiare idea!',
+        questions: [
+          {
+            id: 'd2r2q1',
+            type: 'krimi-update',
+            clueIndex: 0,
+            reviewPrior: [0, 0, 0],
+            tag: 'Krimi • Indiz 1 von 3',
+            prompt: 'Distribuisci tutte le 10 fiche (100%) tra Noah, Mia e Timo dopo il primo indizio:',
+            evaluate: ([noah, mia, timo]) => {
+              if (timo >= 4 && timo <= 7 && timo >= noah && timo >= mia && noah >= 1 && mia >= 1) {
+                return {
+                  ok: true,
+                  title: '✅ Aggiornamento equilibrato!',
+                  msg: 'Perfetto! Timo sale in testa grazie alla carta di gomma, ma siccome metà classe mastica gomme non hai azzerato Noah e Mia. Così si aggiornano le probabilità!'
+                };
+              }
+              if (timo >= 8) {
+                return {
+                  ok: false,
+                  title: '⚠️ Troppo sicuro troppo presto!',
+                  msg: 'Hai messo 80–100% su Timo per un indizio debole! Quasi metà classe mastica gomme: non puoi azzerare gli altri due. Meglio mettere Timo al 50–60% e lasciare fiche anche a Noah e Mia.'
+                };
+              }
+              return {
+                ok: false,
+                title: '❌ Direzione sbagliata!',
+                msg: 'Timo ha sempre gomme con sé, quindi dopo l\'Indiz 1 dovrebbe diventare il sospettato più probabile (circa 50–60%), lasciando comunque 1–3 fiche ciascuno a Noah e Mia.'
+              };
+            },
+            rule: 'Un indizio debole (carta di gomma quando metà classe mastica gomme) sposta le probabilità un po\' verso Timo (50–60%), ma non permette mai di azzerare gli altri sospettati!'
+          },
+          {
+            id: 'd2r2q2',
+            type: 'krimi-update',
+            clueIndex: 1,
+            reviewPrior: [2, 2, 6],
+            tag: 'Krimi • Indiz 2 von 3',
+            prompt: 'Nuove prove! Aggiorna le tue 10 fiche: elimina chi ha un alibi e sposta le fiche verso il nuovo indizio:',
+            evaluate: ([noah, mia, timo]) => {
+              if (timo === 0 && mia >= 7) {
+                const extraTip = mia === 10
+                  ? ' Consiglio da Bayes: hai centrato Mia e azzerato Timo! Ricorda solo di lasciare 1 fiche (10%) di margine finché non arriva una prova definitiva.'
+                  : '';
+                return {
+                  ok: true,
+                  title: '✅ Ottimo aggiornamento bayesiano!',
+                  msg: 'Hai azzerato Timo (alibi della telecamera!) e spostato gran parte delle fiche su Mia per il colore acrilico del Bastelraum.' + extraTip
+                };
+              }
+              if (timo > 0) {
+                return {
+                  ok: false,
+                  title: '❌ Controlla l\'alibi di Timo!',
+                  msg: 'La telecamera mostra Timo fuori sullo skateboard esattamente alle 15:10: non poteva essere nel Materialraum! Timo deve scendere a 0%, mentre Mia sale molto (70–90%) grazie al colore del Bastelraum.'
+                };
+              }
+              return {
+                ok: false,
+                title: '❌ Non hai sfruttato l\'indizio del colore!',
+                msg: 'Giusto azzerare Timo, ma il colore acrilico del Bastelraum punta chiaramente su Mia (che ha la chiave del Bastelraum): dovresti darle almeno il 70–90% delle fiche!'
+              };
+            },
+            rule: 'Un alibi solido porta un sospettato a 0%, mentre un indizio forte (colore acrilico del Bastelraum) sposta le fiche su Mia (70–90%), lasciando un piccolo margine a Noah.'
+          },
+          {
+            id: 'd2r2q3',
+            type: 'krimi-update',
+            clueIndex: 2,
+            reviewPrior: [2, 8, 0],
+            tag: 'Krimi • Indiz 3 von 3 (Finale)',
+            prompt: 'Colpo di scena! Hai il coraggio di cambiare idea? Aggiorna le 10 fiche per il verdetto finale:',
+            evaluate: ([noah, mia, timo]) => {
+              if (noah >= 8 && timo === 0) {
+                return {
+                  ok: true,
+                  title: '✅ Caso risolto da vero Wett-Detektiv!',
+                  msg: 'Grandissimo! Non sei rimasto bloccato su Mia: davanti alla testimonianza della maestra e alla manica dorata nello zaino di Noah, hai aggiornato subito le fiche su Noah (80–100%)!'
+                };
+              }
+              return {
+                ok: false,
+                title: '❌ Attenzione a non restare ancorato alla vecchia idea!',
+                msg: 'La testimonianza della maestra spiega il colore verde su Noah, e la manica dorata che spunta dalla sua borsa è una prova fortissima! Noah deve salire all\'80–100% e Timo restare a 0%.'
+              };
+            },
+            rule: 'La vera forza del metodo bayesiano è saper cambiare idea subito quando arriva una prova forte: Noah spiegava il colore verde e aveva la manica dorata nella borsa (80–100%)!'
+          }
+        ]
+      },
+      {
+        id: 3,
+        cssClass: 'r3',
+        emoji: '⚖️',
+        badge: 'Round 3 / 3 • Starkes oder schwaches Indiz?',
+        title: 'Quale indizio vale davvero?',
+        intro: 'Non tutti gli indizi hanno lo stesso peso! Un indizio è FORTE solo se distingue davvero un\'ipotesi dall\'altra — non se vale per tutti. Confronta i due indizi e scegli quello più utile!',
+        questions: [
+          {
+            id: 'd2r3q1',
+            type: 'clue-compare',
+            topic: '🏫 Schule • Der vergessene Rucksack',
+            situation: 'Im Gang liegt ein Rucksack ohne Namen. Gehört er Leon oder einem anderen Schüler aus der 1. Sek? Welches Indiz hilft dir MEHR?',
+            options: [
+              {
+                text: 'Am Reissverschluss hängt ein seltener Schlüsselanhänger von Leons Basketball-Club mit der Nummer 14.',
+                strong: true
+              },
+              {
+                text: 'Im Rucksack liegen ein Mathe-Heft und ein blauer Kugelschreiber.',
+                strong: false
+              }
+            ],
+            rule: 'Quasi ogni studente di 1. Sek ha un quaderno di matematica e una penna blu: quell\'indizio non distingue Leon dagli altri! Il portachiavi raro del suo club di basket col numero 14 invece è un indizio fortissimo.'
+          },
+          {
+            id: 'd2r3q2',
+            type: 'clue-compare',
+            topic: '🎮 Gaming • Der geheime Pro-Spieler',
+            situation: 'Im Schul-Turnier spielt jemand anonym als «ShadowFox». Ist es ein echter E-Sport-Profi oder ein normaler Schüler? Welches Indiz unterscheidet besser?',
+            options: [
+              {
+                text: 'ShadowFox trifft in 50 Runden 92% aller extrem schweren Kopfschüsse aus voller Bewegung.',
+                strong: true
+              },
+              {
+                text: 'ShadowFox trägt beim Spielen Kopfhörer und trinkt zwischendurch Wasser.',
+                strong: false
+              }
+            ],
+            rule: 'Cuffie e acqua li usano sia i principianti sia i professionisti, quindi non spostano le probabilità! Una precisione del 92% in movimento invece è quasi impossibile per un giocatore normale: indizio altamente diagnostico!'
+          },
+          {
+            id: 'd2r3q3',
+            type: 'clue-compare',
+            topic: '🐱 Natur • Katze oder Fuchs?',
+            situation: 'Am Morgen ist der Kompost im Garten durchwühlt. War es eine normale Hauskatze oder ein wilder Fuchs? Welches Indiz hilft dir MEHR?',
+            options: [
+              {
+                text: 'Im feuchten Boden sind Pfotenabdrücke mit deutlichen Krallen-Spuren zu sehen (Katzen ziehen ihre Krallen beim Gehen ein!).',
+                strong: true
+              },
+              {
+                text: 'Das Tier war nachts unterwegs und hat auf dem Rasen keine Geräusche gemacht.',
+                strong: false
+              }
+            ],
+            rule: 'Sia i gatti sia le volpi girano silenziosamente di notte: quell\'indizio vale per entrambi e non aiuta! Le impronte con gli artigli visibili invece escludono quasi del tutto il gatto e puntano dritto alla volpe.'
+          }
+        ]
+      }
+    ];
+
+    const appEl = document.getElementById('app');
+    const progressEl = document.getElementById('progress-fill');
+    const comboEl = document.getElementById('combo-badge');
+    const soundBtn = document.getElementById('sound-btn');
+
+    function updateSoundIcon() {
+      soundBtn.textContent = DeutschStorage.isSoundEnabled() ? '🔊' : '🔇';
+    }
+    updateSoundIcon();
+    soundBtn.addEventListener('click', () => {
+      DeutschStorage.toggleSound();
+      updateSoundIcon();
+      DeutschStorage.playTone('ok');
+    });
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let state = {
+      mode: 'full',
+      queue: [],
+      index: 0,
+      correct: 0,
+      combo: 0,
+      mistakes: [],
+      lastRoundShown: 0,
+      answered: false,
+      // Round 1 calibration tracking
+      betPoints: 100,
+      overconfidentMisses: 0,
+      humbleMisses: 0,
+      // Round 2 chip persistence across clues
+      krimiChips: [0, 0, 0]
+    };
+
+    function buildFullQueue() {
+      const q = [];
+      ROUNDS.forEach(round => {
+        round.questions.forEach(item => {
+          q.push({ ...item, round });
+        });
+      });
+      return q;
+    }
+
+    function renderStartScreen() {
+      progressEl.style.width = '0%';
+      comboEl.textContent = '';
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">🎯</div>
+          <span class="mission-badge denk" style="margin-bottom:10px;">Denk-Mission 2 • ~6 min</span>
+          <h2 style="margin:6px 0 10px; font-size:1.55rem;">Der Wett-Detektiv</h2>
+          <p style="color:var(--text-muted); max-width:540px; margin:0 auto 22px;">
+            Un bravo detective non dice sempre «sono sicuro al 100%!». In 3 round allenerai la <strong>Kalibrierung</strong>, aggiornerai le tue probabilità con 10 fiche indizio dopo indizio e imparerai a distinguere le prove forti da quelle inutili.
+          </p>
+
+          <div class="score-summary" style="margin-bottom:24px;">
+            <div class="summary-box">
+              <div class="val" style="color:#7dd3fc;">1</div>
+              <div class="lbl">Kalibrierungs-Check</div>
+            </div>
+            <div class="summary-box">
+              <div class="val" style="color:#fcd34d;">2</div>
+              <div class="lbl">Krimi mit 10 Fiche</div>
+            </div>
+            <div class="summary-box">
+              <div class="val" style="color:#d8b4fe;">3</div>
+              <div class="lbl">Starkes Indiz?</div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="start-btn" type="button">Inizia l'indagine →</button>
+        </section>
+      `;
+      document.getElementById('start-btn').addEventListener('click', () => startMission('full'));
+    }
+
+    function startMission(mode, customQueue) {
+      state = {
+        mode,
+        queue: customQueue ? [...customQueue] : buildFullQueue(),
+        index: 0,
+        correct: 0,
+        combo: 0,
+        mistakes: [],
+        lastRoundShown: 0,
+        answered: false,
+        betPoints: 100,
+        overconfidentMisses: 0,
+        humbleMisses: 0,
+        krimiChips: [0, 0, 0]
+      };
+      nextStep();
+    }
+
+    function nextStep() {
+      if (state.index >= state.queue.length) {
+        renderSummary();
+        return;
+      }
+
+      const item = state.queue[state.index];
+      const pct = Math.round((state.index / state.queue.length) * 100);
+      progressEl.style.width = `${pct}%`;
+
+      if (state.mode === 'full' && item.round.id !== state.lastRoundShown) {
+        state.lastRoundShown = item.round.id;
+        renderRoundIntro(item.round);
+        return;
+      }
+
+      renderQuestion(item);
+    }
+
+    function renderRoundIntro(round) {
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">${round.emoji}</div>
+          <div class="round-banner ${round.cssClass}">${escapeHtml(round.badge)}</div>
+          <h2 style="margin:6px 0 10px;">${escapeHtml(round.title)}</h2>
+          <p style="color:var(--text-muted); max-width:540px; margin:0 auto 24px;">
+            ${escapeHtml(round.intro)}
+          </p>
+          <button class="btn btn-primary" id="round-go-btn" type="button">Inizia Round ${round.id} →</button>
+        </section>
+      `;
+      document.getElementById('round-go-btn').addEventListener('click', () => {
+        renderQuestion(state.queue[state.index]);
+      });
+    }
+
+    function renderQuestion(q) {
+      state.answered = false;
+      if (q.type === 'bet') {
+        renderBetQuestion(q);
+      } else if (q.type === 'krimi-update') {
+        renderKrimiQuestion(q);
+      } else {
+        renderClueCompareQuestion(q);
+      }
+    }
+
+    /* ---------------- ROUND 1: CONFIDENCE BETTING ---------------- */
+    function renderBetQuestion(q) {
+      const stepLabel = state.mode === 'review'
+        ? `Ripasso ${state.index + 1} / ${state.queue.length}`
+        : `${q.round.badge} • Sfida ${state.index + 1}/4`;
+
+      let selectedTruth = null;
+
+      appEl.innerHTML = `
+        <section class="card">
+          <div class="top-meta-row">
+            <div class="round-banner ${q.round.cssClass}">${escapeHtml(stepLabel)}</div>
+            <div class="bankroll-pill" id="bankroll-pill">🪙 Wett-Konto: ${state.betPoints} Pkt</div>
+          </div>
+
+          <div class="claim-box">
+            <div class="claim-label">${escapeHtml(q.topic)} • Behauptung</div>
+            <p class="claim-text">${escapeHtml(q.statement)}</p>
+          </div>
+
+          <p class="question-prompt">1. È vero (Richtig) o falso (Falsch)?</p>
+          <div class="tf-grid" id="tf-grid">
+            <button class="tf-btn" type="button" data-val="true">✅ Richtig</button>
+            <button class="tf-btn" type="button" data-val="false">❌ Falsch</button>
+          </div>
+
+          <div class="conf-section locked-step" id="conf-section">
+            <p class="question-prompt" style="margin-bottom:10px;">2. Quanto sei sicuro? Scegli la tua puntata:</p>
+            <div class="conf-grid" id="conf-grid">
+              ${CONFIDENCE_TIERS.map(t => `
+                <button class="conf-btn" type="button" data-tier="${t.id}" disabled>
+                  <span class="conf-pct">${t.pct}%</span>
+                  <span class="conf-label">${escapeHtml(t.label)}</span>
+                  <span class="conf-stakes"><span class="pos">+${t.win}</span> / <span class="neg">${t.lose}</span> Pkt</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <p class="feedback-text" id="feedback-text"></p>
+            <div class="next-row">
+              <button class="btn btn-primary btn-sm" id="next-btn" type="button">Avanti →</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const tfBtns = appEl.querySelectorAll('.tf-btn');
+      const confSection = document.getElementById('conf-section');
+      const confBtns = appEl.querySelectorAll('.conf-btn');
+      const bankrollEl = document.getElementById('bankroll-pill');
+
+      tfBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.answered) return;
+          selectedTruth = btn.getAttribute('data-val') === 'true';
+          tfBtns.forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          confSection.classList.remove('locked-step');
+          confBtns.forEach(cb => { cb.disabled = false; });
+        });
+      });
+
+      confBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.answered || selectedTruth === null) return;
+          state.answered = true;
+
+          const tier = CONFIDENCE_TIERS.find(t => t.id === btn.getAttribute('data-tier'));
+          const isCorrect = selectedTruth === q.answer;
+          const delta = isCorrect ? tier.win : tier.lose;
+          state.betPoints += delta;
+
+          tfBtns.forEach(b => {
+            b.disabled = true;
+            const bVal = b.getAttribute('data-val') === 'true';
+            if (bVal === q.answer) b.classList.add('correct');
+            else if (bVal === selectedTruth && !isCorrect) b.classList.add('wrong');
+          });
+          confBtns.forEach(cb => { cb.disabled = true; });
+          btn.classList.add(isCorrect ? 'chosen-ok' : 'chosen-err');
+
+          const deltaStr = delta > 0 ? `+${delta}` : `${delta}`;
+          bankrollEl.textContent = `🪙 Wett-Konto: ${state.betPoints} Pkt (${deltaStr})`;
+          bankrollEl.classList.add(isCorrect ? 'gain' : 'loss');
+
+          const fbBox = document.getElementById('feedback-box');
+          const fbTitle = document.getElementById('feedback-title');
+          const fbText = document.getElementById('feedback-text');
+
+          if (isCorrect) {
+            state.correct++;
+            state.combo++;
+            DeutschStorage.playTone('ok');
+            fbBox.classList.add('show', 'ok');
+            fbTitle.textContent = state.combo >= 3
+              ? `✅ Centro! (${deltaStr} Pkt) • Combo x${state.combo}!`
+              : `✅ Esatto! (${deltaStr} Pkt)`;
+            fbText.textContent = q.rule;
+          } else {
+            state.combo = 0;
+            state.mistakes.push(q);
+            DeutschStorage.playTone('err');
+            fbBox.classList.add('show', 'err');
+            if (tier.id === '95') {
+              state.overconfidentMisses++;
+              fbTitle.textContent = `💥 Overconfidence-Crash! (${deltaStr} Pkt)`;
+            } else if (tier.id === '55') {
+              state.humbleMisses++;
+              fbTitle.textContent = `🛡️ Sbagliato, ma salvo per umiltà! (${deltaStr} Pkt)`;
+            } else {
+              fbTitle.textContent = `❌ Sbagliato! (${deltaStr} Pkt)`;
+            }
+            fbText.textContent = q.rule;
+          }
+
+          comboEl.textContent = state.combo >= 2 ? `🔥 x${state.combo}` : '';
+          fbBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+          document.getElementById('next-btn').addEventListener('click', () => {
+            state.index++;
+            nextStep();
+          });
+        });
+      });
+    }
+
+    /* ---------------- ROUND 2: KRIMI BAYESIAN CHIP BOARD ---------------- */
+    function renderKrimiQuestion(q) {
+      const stepLabel = state.mode === 'review'
+        ? `Ripasso ${state.index + 1} / ${state.queue.length}`
+        : `${q.round.badge} • Indiz ${q.clueIndex + 1}/3`;
+
+      let chips;
+      if (state.mode === 'review' || q.clueIndex === 0) {
+        chips = [...q.reviewPrior];
+      } else {
+        chips = [...state.krimiChips];
+      }
+
+      const cluesHtml = KRIMI_CLUES.slice(0, q.clueIndex + 1).map((txt, idx) => {
+        const isCurrent = idx === q.clueIndex;
+        return `
+          <div class="clue-item ${isCurrent ? 'current' : ''}">
+            <div class="clue-tag">${isCurrent ? `🆕 Indiz ${idx + 1}` : `📌 Indiz ${idx + 1}`}</div>
+            <div>${escapeHtml(txt)}</div>
+          </div>
+        `;
+      }).join('');
+
+      appEl.innerHTML = `
+        <section class="card">
+          <div class="round-banner ${q.round.cssClass}">${escapeHtml(stepLabel)}</div>
+
+          <div class="claim-box" style="margin-bottom:14px;">
+            <div class="claim-label">⚽ Der Fall • Klassenlager</div>
+            <p class="claim-text" style="font-size:1.03rem;">${escapeHtml(KRIMI_STORY)}</p>
+          </div>
+
+          <div class="clue-timeline">
+            ${cluesHtml}
+          </div>
+
+          <p class="question-prompt">${escapeHtml(q.prompt)}</p>
+
+          <div class="chip-pool-bar">
+            <span class="pool-status" id="pool-status"></span>
+            <button class="btn btn-secondary btn-sm" id="reset-chips-btn" type="button" style="min-height:34px; padding:4px 12px; font-size:0.82rem;">↺ Azzera fiche</button>
+          </div>
+
+          <div class="suspects-board" id="suspects-board">
+            ${SUSPECTS.map((s, idx) => `
+              <div class="suspect-card" id="suspect-card-${idx}">
+                <div class="suspect-top">
+                  <div class="suspect-info">
+                    <div class="suspect-name">${escapeHtml(s.name)}</div>
+                    <div class="suspect-desc">${escapeHtml(s.desc)}</div>
+                  </div>
+                  <div class="chip-controls">
+                    <button class="step-btn" type="button" data-idx="${idx}" data-delta="-1" aria-label="Togli fiche a ${escapeHtml(s.name)}">−</button>
+                    <span class="pct-readout" id="pct-${idx}">0%</span>
+                    <button class="step-btn" type="button" data-idx="${idx}" data-delta="1" aria-label="Aggiungi fiche a ${escapeHtml(s.name)}">+</button>
+                  </div>
+                </div>
+                <div class="prob-track"><div class="prob-fill" id="bar-${idx}"></div></div>
+                <div class="chip-dots" id="dots-${idx}"></div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="krimi-actions" id="krimi-actions">
+            <span style="font-size:0.84rem; color:var(--text-muted);">1 fiche = 10% di probabilità</span>
+            <button class="btn btn-primary btn-sm" id="confirm-chips-btn" type="button" disabled>Conferma ipotesi →</button>
+          </div>
+
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <p class="feedback-text" id="feedback-text"></p>
+            <div class="next-row">
+              <button class="btn btn-primary btn-sm" id="next-btn" type="button">Avanti →</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const poolStatusEl = document.getElementById('pool-status');
+      const confirmBtn = document.getElementById('confirm-chips-btn');
+      const resetBtn = document.getElementById('reset-chips-btn');
+      const stepBtns = appEl.querySelectorAll('.step-btn');
+
+      function syncBoard() {
+        const used = chips.reduce((a, b) => a + b, 0);
+        const left = 10 - used;
+
+        if (left === 0) {
+          poolStatusEl.textContent = '✅ Tutte le 10 fiche piazzate (100%)!';
+          poolStatusEl.classList.add('ready');
+        } else {
+          poolStatusEl.textContent = `🟡 Fiche da piazzare: ${left} / 10`;
+          poolStatusEl.classList.remove('ready');
+        }
+
+        confirmBtn.disabled = state.answered || left !== 0;
+
+        SUSPECTS.forEach((_, idx) => {
+          const val = chips[idx];
+          const card = document.getElementById(`suspect-card-${idx}`);
+          const pctEl = document.getElementById(`pct-${idx}`);
+          const barEl = document.getElementById(`bar-${idx}`);
+          const dotsEl = document.getElementById(`dots-${idx}`);
+
+          card.classList.toggle('has-chips', val > 0);
+          pctEl.textContent = `${val * 10}%`;
+          barEl.style.width = `${val * 10}%`;
+
+          let dotsHtml = '';
+          for (let i = 0; i < 10; i++) {
+            dotsHtml += `<span class="chip-dot ${i < val ? '' : 'empty'}"></span>`;
+          }
+          dotsEl.innerHTML = dotsHtml;
+        });
+
+        stepBtns.forEach(btn => {
+          if (state.answered) {
+            btn.disabled = true;
+            return;
+          }
+          const idx = Number(btn.getAttribute('data-idx'));
+          const delta = Number(btn.getAttribute('data-delta'));
+          if (delta < 0) btn.disabled = chips[idx] <= 0;
+          else btn.disabled = left <= 0;
+        });
+      }
+
+      stepBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.answered) return;
+          const idx = Number(btn.getAttribute('data-idx'));
+          const delta = Number(btn.getAttribute('data-delta'));
+          const used = chips.reduce((a, b) => a + b, 0);
+          if (delta > 0 && used >= 10) return;
+          if (delta < 0 && chips[idx] <= 0) return;
+          chips[idx] += delta;
+          syncBoard();
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        if (state.answered) return;
+        chips = [0, 0, 0];
+        syncBoard();
+      });
+
+      confirmBtn.addEventListener('click', () => {
+        if (state.answered) return;
+        const used = chips.reduce((a, b) => a + b, 0);
+        if (used !== 10) return;
+        state.answered = true;
+        state.krimiChips = [...chips];
+
+        resetBtn.disabled = true;
+        document.getElementById('krimi-actions').style.display = 'none';
+        syncBoard();
+
+        const res = q.evaluate(chips);
+        const fbBox = document.getElementById('feedback-box');
+        const fbTitle = document.getElementById('feedback-title');
+        const fbText = document.getElementById('feedback-text');
+
+        if (res.ok) {
+          state.correct++;
+          state.combo++;
+          DeutschStorage.playTone('ok');
+          fbBox.classList.add('show', 'ok');
+          fbTitle.textContent = state.combo >= 3 ? `${res.title} Combo x${state.combo}!` : res.title;
+          fbText.textContent = res.msg;
+        } else {
+          state.combo = 0;
+          state.mistakes.push(q);
+          DeutschStorage.playTone('err');
+          fbBox.classList.add('show', 'err');
+          fbTitle.textContent = res.title;
+          fbText.textContent = res.msg;
+        }
+
+        comboEl.textContent = state.combo >= 2 ? `🔥 x${state.combo}` : '';
+        fbBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+          state.index++;
+          nextStep();
+        });
+      });
+
+      syncBoard();
+    }
+
+    /* ---------------- ROUND 3: DIAGNOSTICITY / CLUE COMPARE ---------------- */
+    function renderClueCompareQuestion(q) {
+      const shuffled = shuffle(q.options);
+      const stepLabel = state.mode === 'review'
+        ? `Ripasso ${state.index + 1} / ${state.queue.length}`
+        : `${q.round.badge} • Caso ${state.index - 6}/3`;
+
+      appEl.innerHTML = `
+        <section class="card">
+          <div class="round-banner ${q.round.cssClass}">${escapeHtml(stepLabel)}</div>
+
+          <div class="claim-box">
+            <div class="claim-label">${escapeHtml(q.topic)}</div>
+            <p class="claim-text">${escapeHtml(q.situation)}</p>
+          </div>
+
+          <p class="question-prompt">Tocca l'indizio PIÙ FORTE (quello che distingue davvero tra le due ipotesi):</p>
+          <div class="compare-grid" id="compare-grid">
+            ${shuffled.map((opt, idx) => `
+              <button class="clue-choice-btn" type="button" data-idx="${idx}">
+                <span class="clue-choice-head">🔍 Indiz ${idx === 0 ? 'A' : 'B'}</span>
+                <span class="clue-choice-body">${escapeHtml(opt.text)}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title"></div>
+            <p class="feedback-text" id="feedback-text"></p>
+            <div class="next-row">
+              <button class="btn btn-primary btn-sm" id="next-btn" type="button">Avanti →</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const grid = document.getElementById('compare-grid');
+      grid.querySelectorAll('.clue-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.answered) return;
+          state.answered = true;
+
+          const idx = Number(btn.getAttribute('data-idx'));
+          const chosen = shuffled[idx];
+          const isCorrect = chosen.strong;
+
+          grid.querySelectorAll('.clue-choice-btn').forEach(b => {
+            b.disabled = true;
+            const bOpt = shuffled[Number(b.getAttribute('data-idx'))];
+            if (bOpt.strong) b.classList.add('correct');
+          });
+
+          const fbBox = document.getElementById('feedback-box');
+          const fbTitle = document.getElementById('feedback-title');
+          const fbText = document.getElementById('feedback-text');
+
+          if (isCorrect) {
+            state.correct++;
+            state.combo++;
+            DeutschStorage.playTone('ok');
+            fbBox.classList.add('show', 'ok');
+            fbTitle.textContent = state.combo >= 3
+              ? `✅ Indizio giusto! Combo x${state.combo}!`
+              : '✅ Esatto! Indizio super diagnostico!';
+            fbText.textContent = q.rule;
+          } else {
+            state.combo = 0;
+            state.mistakes.push(q);
+            btn.classList.add('wrong');
+            DeutschStorage.playTone('err');
+            fbBox.classList.add('show', 'err');
+            fbTitle.textContent = '❌ Indizio troppo debole!';
+            fbText.textContent = q.rule;
+          }
+
+          comboEl.textContent = state.combo >= 2 ? `🔥 x${state.combo}` : '';
+          fbBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+          document.getElementById('next-btn').addEventListener('click', () => {
+            state.index++;
+            nextStep();
+          });
+        });
+      });
+    }
+
+    /* ---------------- SUMMARY ---------------- */
+    function renderSummary() {
+      progressEl.style.width = '100%';
+      comboEl.textContent = '';
+
+      const total = state.queue.length;
+      const pct = Math.round((state.correct / total) * 100);
+      let stars = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
+      let xpInfo = '';
+
+      if (state.mode === 'full') {
+        const res = DeutschStorage.recordMissionResult(MISSION_ID, state.correct, total);
+        stars = res.stars;
+        xpInfo = `+${res.earnedXp} XP`;
+      } else {
+        xpInfo = state.mistakes.length === 0 ? 'Ripasso perfetto!' : 'Ottimo allenamento!';
+      }
+
+      if (stars >= 2 || state.mistakes.length === 0) {
+        DeutschStorage.playTone('win');
+      }
+
+      const starStr = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      const headline = pct === 100
+        ? 'Wett-Detektiv leggendario! 100%!'
+        : pct >= 80
+          ? 'Ottimo fiuto da detective!'
+          : pct >= 60
+            ? 'Buona indagine! Rivedi gli indizi.'
+            : 'Gli indizi erano furbi — riprova!';
+
+      let calibSummary = '';
+      if (state.mode === 'full') {
+        let calibTag = '🎯 Ben calibrato!';
+        if (state.overconfidentMisses > 0) {
+          calibTag = `💥 Attento alla sicurezza al 95% (${state.overconfidentMisses} crash)!`;
+        } else if (state.humbleMisses > 0) {
+          calibTag = '🛡️ Ottima umiltà nei dubbi!';
+        }
+        calibSummary = `<p style="color:#fde68a; font-weight:700; margin:0 0 18px;">
+          🪙 Wett-Konto finale (Round 1): <strong>${state.betPoints} Pkt</strong> • ${calibTag}
+        </p>`;
+      }
+
+      const mistakesHtml = state.mistakes.length > 0
+        ? `
+          <div style="text-align:left; margin-top:20px;">
+            <div class="section-title" style="margin-top:0;">Taccuino del detective — Da rivedere (${state.mistakes.length})</div>
+            <div class="review-list">
+              ${state.mistakes.map(m => {
+                const titleText = m.statement || m.tag || m.situation || '';
+                return `
+                  <div class="review-item">
+                    <div class="rev-sent">${escapeHtml(titleText)}</div>
+                    <div class="rev-rule">${escapeHtml(m.rule)}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `
+        : `<p style="color:var(--success); font-weight:700; margin:16px 0 24px;">🏆 Zero errori! Sai calibrarti e aggiornare le tue idee come un vero scienziato!</p>`;
+
+      appEl.innerHTML = `
+        <section class="card center-card">
+          <div class="big-emoji">${pct === 100 ? '🏆' : pct >= 70 ? '🎯' : '🕵️'}</div>
+          <h2 style="margin:0;">${headline}</h2>
+          <div class="stars-display" style="color:var(--accent);">${starStr}</div>
+          ${calibSummary}
+
+          <div class="score-summary">
+            <div class="summary-box">
+              <div class="val">${state.correct}/${total}</div>
+              <div class="lbl">Corrette</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">${pct}%</div>
+              <div class="lbl">Precisione</div>
+            </div>
+            <div class="summary-box">
+              <div class="val">${xpInfo}</div>
+              <div class="lbl">${state.mode === 'full' ? 'Guadagnati' : 'Modalità Ripasso'}</div>
+            </div>
+          </div>
+
+          ${mistakesHtml}
+
+          <div class="actions-row">
+            ${state.mistakes.length > 0 ? `<button class="btn btn-warning" id="retry-mistakes-btn" type="button">🔁 Rigioca solo gli errori (${state.mistakes.length})</button>` : ''}
+            <button class="btn btn-primary" id="replay-all-btn" type="button">↺ Rigioca tutta la missione</button>
+            <a class="btn btn-secondary" href="../index.html">← Torna all'indice</a>
+          </div>
+        </section>
+      `;
+
+      const retryBtn = document.getElementById('retry-mistakes-btn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => startMission('review', state.mistakes));
+      }
+      document.getElementById('replay-all-btn').addEventListener('click', () => startMission('full'));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    renderStartScreen();
+  </script>
+</body>
+</html>
