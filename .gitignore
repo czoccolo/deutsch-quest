@@ -1,5 +1,6 @@
-# Non pubblicare mai temi/PDF personali su GitHub Pages
+# File accessori per l'ideazione dei giochi e tenere traccia delle prossime missioni, mai pubblicate.
 *.pdf
+*.md
 
 # File di sistema
 .DS_Store
